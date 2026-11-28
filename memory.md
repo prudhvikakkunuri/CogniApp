@@ -78,7 +78,7 @@
   - **Project & .ipa Packaging Automation:**
     - Generated Xcode project (`CogniApp.xcodeproj/project.pbxproj`), XcodeGen configuration (`project.yml`), and `ExportOptions.plist`.
     - Created `ios/build_ipa.sh` script to archive and package `CogniApp.ipa`.
-    - Created `.github/workflows/build-ios-ipa.yml` GitHub Actions workflow running on `macos-14` to build, package, and upload `CogniApp.ipa` as a downloadable artifact.
+    - Created `.github/workflows/build-ios-ipa.yml` GitHub Actions workflow running on `macos-15` to build, package, and upload `CogniApp.ipa` and `CogniApp-Simulator.zip` as downloadable artifacts.
   - **Unit Testing:**
     - Added `CogniAppTests.swift` testing all 10 decks (86 cards), forgiving answer normalization, and 400ms debounce protection.
 
