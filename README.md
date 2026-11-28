@@ -4,6 +4,23 @@
 
 ---
 
+## Download the latest builds
+
+The latest successful development builds are published on GitHub Releases:
+
+| Platform | Download | Purpose |
+|---|---|---|
+| Android | [**Download CogniApp APK**](https://github.com/prudhvikakkunuri/CogniApp/releases/download/dev-latest/cogniapp-android.apk) | Install on a compatible Android device |
+| iOS Simulator | [**Download iOS Simulator ZIP**](https://github.com/prudhvikakkunuri/CogniApp/releases/download/dev-latest/CogniApp-Simulator.zip) | Upload to Appetize.io or use with an iOS Simulator |
+
+[View release details and notes](https://github.com/prudhvikakkunuri/CogniApp/releases/tag/dev-latest).
+
+**Important:** The iOS ZIP contains a Simulator .app bundle. It is for simulator/browser testing and is **not** an installable iPhone/iPad IPA. The separately generated CogniApp.ipa is available as a GitHub Actions artifact in the [latest workflow run](https://github.com/prudhvikakkunuri/CogniApp/actions/workflows/build-ios-ipa.yml).
+
+These are development/testing builds. The Android APK is debug-signed; builds from different workflow runs may not install as updates over one another. Back up app data before uninstalling an older build if Android reports a signature mismatch.
+
+---
+
 ## Key Features & UX Design
 
 - **10 Familiar Offline Decks (86 Cards Total):**
