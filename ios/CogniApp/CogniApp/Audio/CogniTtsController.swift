@@ -29,14 +29,13 @@ public final class CogniTtsController: NSObject, AVSpeechSynthesizerDelegate, Ob
         }
     }
 
-    /// Configures AVAudioSession for speaker playback before speaking so TTS is never muted or routed to earpiece.
+    /// Configures AVAudioSession for playback so TTS plays reliably on both simulators and physical devices.
     private func configureSpeakerAudioSession() {
         let audioSession = AVAudioSession.sharedInstance()
         do {
-            try audioSession.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetoothA2DP])
+            try audioSession.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
             try audioSession.setActive(true)
         } catch {
-            // Fallback to .playback if .playAndRecord fails
             do {
                 try audioSession.setCategory(.playback, mode: .default, options: [])
                 try audioSession.setActive(true)

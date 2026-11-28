@@ -42,23 +42,18 @@ public final class SpeechRecognizerManager: ObservableObject {
         // Cancel existing task if any
         stopListening()
 
-        // Pause ambient background music
-        CogniAudioController.shared.pauseForSpeech()
-
         let audioSession = AVAudioSession.sharedInstance()
         do {
             try audioSession.setCategory(.playAndRecord, mode: .measurement, options: [.defaultToSpeaker, .allowBluetooth])
             try audioSession.setActive(true, options: .notifyOthersOnDeactivation)
         } catch {
             onError("Audio session error: \(error.localizedDescription)")
-            CogniAudioController.shared.resumeAfterSpeech()
             return
         }
 
         recognitionRequest = SFSpeechAudioBufferRecognitionRequest()
         guard let recognitionRequest = recognitionRequest else {
             onError("Unable to create speech recognition request")
-            CogniAudioController.shared.resumeAfterSpeech()
             return
         }
 
@@ -119,16 +114,13 @@ public final class SpeechRecognizerManager: ObservableObject {
             self.isListening = false
         }
 
-        // Restore speaker-routed audio session after mic recording stops so TTS and audio play loudly
+        // Restore playback audio session after mic recording stops so TTS plays cleanly
         let audioSession = AVAudioSession.sharedInstance()
         do {
-            try audioSession.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetoothA2DP])
+            try audioSession.setCategory(.playback, mode: .default, options: [.mixWithOthers])
             try audioSession.setActive(true)
         } catch {
             print("Failed to restore audio session after speech recognition: \(error.localizedDescription)")
         }
-
-        // Resume ambient background music if active
-        CogniAudioController.shared.resumeAfterSpeech()
     }
 }

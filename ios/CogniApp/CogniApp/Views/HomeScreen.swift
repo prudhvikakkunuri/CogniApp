@@ -50,15 +50,16 @@ public struct HomeScreen: View {
                                     .font(.system(size: 24))
                             }
 
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: 3) {
                                 Text("CogniApp")
                                     .font(CogniTypography.headline(size: 22))
                                     .foregroundColor(palette.primaryInk)
 
-                                Text("Calm practice for everyday memory and focus")
+                                Text("Calm memory & focus practice")
                                     .font(CogniTypography.caption(size: 13))
                                     .foregroundColor(palette.secondaryInk)
-                                    .lineLimit(1)
+                                    .lineLimit(2)
+                                    .fixedSize(horizontal: false, vertical: true)
                             }
 
                             Spacer()
@@ -121,32 +122,6 @@ public struct HomeScreen: View {
                                 Toggle("", isOn: Binding(
                                     get: { viewModel.timerEnabled },
                                     set: { _ in viewModel.toggleTimer() }
-                                ))
-                                .labelsHidden()
-                                .tint(palette.primaryAction)
-                            }
-
-                            Divider()
-                                .background(palette.cardBorder)
-
-                            // Background Music Toggle
-                            HStack {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    HStack(spacing: 6) {
-                                        Image(systemName: viewModel.isMusicEnabled ? "music.note" : "speaker.slash")
-                                            .foregroundColor(palette.primaryInk)
-                                        Text("Soothing Background Music")
-                                            .font(CogniTypography.bodyBold(size: 15))
-                                            .foregroundColor(palette.primaryInk)
-                                    }
-                                    Text("Gentle ambient piano loop; pauses during speech.")
-                                        .font(CogniTypography.caption(size: 12))
-                                        .foregroundColor(palette.secondaryInk)
-                                }
-                                Spacer()
-                                Toggle("", isOn: Binding(
-                                    get: { viewModel.isMusicEnabled },
-                                    set: { _ in viewModel.toggleMusic() }
                                 ))
                                 .labelsHidden()
                                 .tint(palette.primaryAction)

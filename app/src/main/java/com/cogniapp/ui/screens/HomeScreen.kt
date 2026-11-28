@@ -259,14 +259,14 @@ private fun CompactAppHeader(
                 softWrap = false
             )
             Text(
-                text = "Calm practice for everyday memory and focus",
+                text = "Calm memory & focus practice",
                 style = CogniTheme.typography.bodyLarge.copy(
                     fontSize = 12.sp,
                     lineHeight = 16.sp
                 ),
                 color = CogniTheme.colors.secondaryInk,
-                maxLines = 1,
-                softWrap = false
+                maxLines = 2,
+                softWrap = true
             )
         }
 

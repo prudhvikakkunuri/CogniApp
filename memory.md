@@ -91,11 +91,9 @@
     - Kept **Auto-Read Clues** toggle on `HomeScreen.kt` and **Read Aloud / Stop** button on `GameScreen.kt` (passing `card.clue` cleanly and stopping TTS on mic tap or card advance).
     - Updated `PracticeViewModelTest.kt` and `AccessibilityAndRotationTest.kt`.
   - **iOS & iPadOS:**
-    - Locked `CogniTtsController.swift` to the single default US English (`en-US`) voice (`AVSpeechSynthesisVoice(language: "en-US")`, falling back to any `en` voice if unavailable) with calm speech rate (`0.45`) and gentle pitch (`0.98`).
-    - Configured `AVAudioSession.sharedInstance()` in `CogniTtsController.swift` and `SpeechRecognizerManager.swift` (`stopListening()`) to `.playAndRecord` with `.default` mode and `[.defaultToSpeaker, .allowBluetoothA2DP]` + `setActive(true)` so TTS plays loudly over the main speaker even after microphone use.
-    - Removed voice picker menu, preview button, and voice selection state from `HomeScreen.swift` and `PracticeViewModel.swift`.
-    - Updated `CogniAppTests.swift` to verify single `en-US` default voice configuration.
-    - Updated `GameScreen.swift` with a top-left iOS back button (`chevron.left` + `"Home"`, `>= 44x44pt` tap target, `.lineLimit(1)`, `.fixedSize(horizontal: true, vertical: false)`, `"Back to Home"` accessibility label) and a compact **Read / Stop** button in the control strip, plus **Auto-Read Clues** toggle on `HomeScreen.swift` and timer-setting preservation across `startPractice()`.
+    - Locked `CogniTtsController.swift` to the single default US English (`en-US`) voice (`AVSpeechSynthesisVoice(language: "en-US")`, falling back to any `en` voice if unavailable) with calm speech rate (`0.45`) and gentle pitch (`0.98`), using `AVAudioSession` `.playback` + `.spokenAudio` so TTS plays cleanly on both simulators and physical devices.
+    - Removed background music playback (`isMusicEnabled`, `toggleMusic`, `AVAudioPlayer` loop) from `CogniAudioController.swift`, `SpeechRecognizerManager.swift`, `PracticeViewModel.swift`, `HomeScreen.swift`, `GameScreen.swift`, and `CogniAppTests.swift` for full parity with Android.
+    - Updated `HomeScreen.swift` subtitle (`"Calm memory & focus practice"`, 2-line wrap) so it never truncates, and added breathing room to `GameScreen.swift`'s top bar (`< Home` and `Decks`) and control strip (`Timer Off` | `Read / Stop` + `Sound`).
     - Synced `CogniVoice.swift` and `CogniTtsController.swift` into `ios/CogniApp/CogniApp.xcodeproj/project.pbxproj` (matching `project.yml`) so all Swift sources compile cleanly in Xcode.
 
 ## How to Build & Sideload CogniApp on iOS / iPadOS

@@ -32,7 +32,7 @@ public struct GameScreen: View {
             } else {
                 VStack(spacing: 0) {
                     // Top Bar
-                    HStack(alignment: .center, spacing: 8) {
+                    HStack(alignment: .center, spacing: 10) {
                         // Top-Left iOS Back Button (minimum 44x44pt tap target)
                         Button(action: {
                             CogniTtsController.shared.stop()
@@ -46,7 +46,7 @@ public struct GameScreen: View {
                                     .lineLimit(1)
                             }
                             .foregroundColor(palette.primaryInk)
-                            .padding(.horizontal, 10)
+                            .padding(.horizontal, 12)
                             .frame(minWidth: 44, minHeight: 44)
                             .background(palette.surface)
                             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -58,7 +58,7 @@ public struct GameScreen: View {
                         .fixedSize(horizontal: true, vertical: false)
                         .accessibilityLabel("Back to Home")
 
-                        Spacer(minLength: 4)
+                        Spacer(minLength: 6)
 
                         // Centered Progress & Title
                         VStack(spacing: 2) {
@@ -73,7 +73,7 @@ public struct GameScreen: View {
                                 .lineLimit(1)
                         }
 
-                        Spacer(minLength: 4)
+                        Spacer(minLength: 6)
 
                         // Decks Button
                         Button(action: {
@@ -87,7 +87,7 @@ public struct GameScreen: View {
                                     .lineLimit(1)
                             }
                             .foregroundColor(palette.primaryInk)
-                            .padding(.horizontal, 10)
+                            .padding(.horizontal, 12)
                             .frame(minWidth: 44, minHeight: 44)
                             .background(palette.surface)
                             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -100,12 +100,13 @@ public struct GameScreen: View {
                         .accessibilityLabel("Choose another category deck")
                     }
                     .padding(.horizontal, 16)
-                    .padding(.top, 8)
+                    .padding(.top, 10)
+                    .padding(.bottom, 10)
                     .frame(maxWidth: 680)
 
                     // Scrollable Practice Content
                     ScrollView {
-                        VStack(spacing: 12) {
+                        VStack(spacing: 14) {
                             // In-Game Control Strip
                             HStack {
                                 // Left: 15s Timer Controls
@@ -164,8 +165,8 @@ public struct GameScreen: View {
 
                                 Spacer()
 
-                                // Right: Compact Read Aloud, Music & Sound Toggles
-                                HStack(spacing: 6) {
+                                // Right: Compact Read Aloud & Sound Toggles
+                                HStack(spacing: 8) {
                                     // Read Aloud / Stop Button
                                     Button(action: {
                                         if ttsController.isSpeaking {
@@ -192,27 +193,6 @@ public struct GameScreen: View {
                                         )
                                     }
                                     .accessibilityLabel(ttsController.isSpeaking ? "Stop reading aloud" : "Read clue aloud")
-
-                                    // Music Toggle
-                                    Button(action: {
-                                        viewModel.toggleMusic()
-                                    }) {
-                                        HStack(spacing: 4) {
-                                            Image(systemName: viewModel.isMusicEnabled ? "music.note" : "speaker.slash")
-                                                .font(.system(size: 12))
-                                            Text("Music")
-                                                .font(CogniTypography.caption(size: 12))
-                                        }
-                                        .foregroundColor(viewModel.isMusicEnabled ? palette.primaryAction : palette.secondaryInk)
-                                        .padding(.horizontal, 8)
-                                        .padding(.vertical, 5)
-                                        .background(viewModel.isMusicEnabled ? palette.selectedOptionBg : palette.surface)
-                                        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-                                        .overlay(
-                                            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                                .stroke(viewModel.isMusicEnabled ? palette.primaryAction : palette.cardBorder, lineWidth: 1)
-                                        )
-                                    }
 
                                     // Sound Toggle
                                     Button(action: {

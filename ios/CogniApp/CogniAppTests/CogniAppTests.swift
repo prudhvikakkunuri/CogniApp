@@ -180,13 +180,6 @@ final class CogniAppTests: XCTestCase {
     func testAudioAndHapticsToggles() {
         let viewModel = PracticeViewModel()
 
-        // Music defaults to OFF
-        XCTAssertFalse(viewModel.isMusicEnabled, "Background music must default to OFF")
-        viewModel.toggleMusic()
-        XCTAssertTrue(viewModel.isMusicEnabled)
-        viewModel.toggleMusic()
-        XCTAssertFalse(viewModel.isMusicEnabled)
-
         // Haptics & Sounds default to ON
         XCTAssertTrue(viewModel.isHapticsAndSoundEnabled, "Haptics & sounds must default to ON")
         viewModel.toggleHapticsAndSound()

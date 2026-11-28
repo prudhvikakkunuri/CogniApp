@@ -31,7 +31,6 @@ public final class PracticeViewModel: ObservableObject {
     @Published public var secondsRemaining: Int = PracticeViewModel.defaultSeconds
     @Published public var isTimerPaused: Bool = false
 
-    @Published public var isMusicEnabled: Bool = false
     @Published public var autoReadCluesEnabled: Bool = false
     @Published public var isHapticsAndSoundEnabled: Bool = true
 
@@ -354,12 +353,6 @@ public final class PracticeViewModel: ObservableObject {
     // MARK: - Settings Toggles
     public func toggleDarkMode() {
         isDarkMode.toggle()
-        CogniAudioController.shared.playSubtleTap(hapticsAndSoundEnabled: isHapticsAndSoundEnabled)
-    }
-
-    public func toggleMusic() {
-        isMusicEnabled.toggle()
-        CogniAudioController.shared.setMusicEnabled(isMusicEnabled)
         CogniAudioController.shared.playSubtleTap(hapticsAndSoundEnabled: isHapticsAndSoundEnabled)
     }
 
