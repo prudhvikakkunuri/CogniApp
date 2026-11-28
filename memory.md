@@ -82,19 +82,21 @@
   - **Unit Testing:**
     - Added `CogniAppTests.swift` testing all 10 decks (86 cards), forgiving answer normalization, and 400ms debounce protection.
 
-- [x] **Free Offline Read Aloud Voice Selection (Android & iOS):**
+- [x] **Single-Voice Offline Read Aloud (Android & iOS):**
   - **Android:**
-    - Implemented `CogniTtsController` querying offline English voices via `TextToSpeech.getVoices()` (`!voice.isNetworkConnectionRequired` and locale matching `en`).
-    - Calm speech rate (`0.88f`) and gentle pitch (`0.98f`) with sample preview phrase: *"Hello, this is CogniApp. Practice memory with calm focus."*
-    - Persistent selection via `SharedPreferencesVoiceStorage` and `PracticeViewModel.selectVoice()`.
-    - Added clean Voice Picker row in `HomeScreen.kt` with a sample "Preview" button and accessible `VoicePickerDialog`.
-    - Unit tests in `PracticeViewModelTest.kt` verifying voice state updates and storage restoration.
+    - Locked `CogniTtsController` to **English (US) - Voice 24** (`TARGET_VOICE_INDEX = 23` in sorted offline English voices, with a safe `Locale.US` / `Locale.getDefault()` fallback if unavailable on a test device).
+    - Switched `AudioAttributes` to `USAGE_MEDIA` / `CONTENT_TYPE_SPEECH` (instead of `USAGE_ASSISTANCE_ACCESSIBILITY`) so spoken clues play reliably over the main speaker during gameplay, with `CALM_SPEECH_RATE = 0.88f`, `CALM_PITCH = 0.98f`, `QUEUE_FLUSH`, queued pre-init utterances, and `UtteranceProgressListener` for `isSpeaking` state.
+    - Verified `<queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries>` in `AndroidManifest.xml` for Android 11+ TTS binding.
+    - Removed voice picker dialog, preview buttons, and multi-voice state/preferences from `HomeScreen.kt`, `PracticeUiState.kt`, `PracticeViewModel.kt`, and `MainActivity.kt`.
+    - Kept **Auto-Read Clues** toggle on `HomeScreen.kt` and **Read Aloud / Stop** button on `GameScreen.kt` (passing `card.clue` cleanly and stopping TTS on mic tap or card advance).
+    - Updated `PracticeViewModelTest.kt` and `AccessibilityAndRotationTest.kt`.
   - **iOS & iPadOS:**
-    - Implemented `CogniTtsController.swift` querying offline English voices via `AVSpeechSynthesisVoice.speechVoices()`.
-    - Calm speech rate (`0.45`), gentle pitch (`0.98`), and sample preview.
-    - Persistent selection via `UserDefaults` and `PracticeViewModel.swift`.
-    - Added clean Voice Picker in `HomeScreen.swift` with sample preview button and menu selector.
-    - Unit tests in `CogniAppTests.swift` verifying voice query and persistence.
+    - Locked `CogniTtsController.swift` to the single default US English (`en-US`) voice (`AVSpeechSynthesisVoice(language: "en-US")`, falling back to any `en` voice if unavailable) with calm speech rate (`0.45`) and gentle pitch (`0.98`).
+    - Configured `AVAudioSession.sharedInstance()` in `CogniTtsController.swift` and `SpeechRecognizerManager.swift` (`stopListening()`) to `.playAndRecord` with `.default` mode and `[.defaultToSpeaker, .allowBluetoothA2DP]` + `setActive(true)` so TTS plays loudly over the main speaker even after microphone use.
+    - Removed voice picker menu, preview button, and voice selection state from `HomeScreen.swift` and `PracticeViewModel.swift`.
+    - Updated `CogniAppTests.swift` to verify single `en-US` default voice configuration.
+    - Updated `GameScreen.swift` with a top-left iOS back button (`chevron.left` + `"Home"`, `>= 44x44pt` tap target, `.lineLimit(1)`, `.fixedSize(horizontal: true, vertical: false)`, `"Back to Home"` accessibility label) and a compact **Read / Stop** button in the control strip, plus **Auto-Read Clues** toggle on `HomeScreen.swift` and timer-setting preservation across `startPractice()`.
+    - Synced `CogniVoice.swift` and `CogniTtsController.swift` into `ios/CogniApp/CogniApp.xcodeproj/project.pbxproj` (matching `project.yml`) so all Swift sources compile cleanly in Xcode.
 
 ## How to Build & Sideload CogniApp on iOS / iPadOS
 ### Option A: Automated Build via GitHub Actions (Recommended from Windows)
@@ -118,6 +120,12 @@ chmod +x build_ipa.sh
 2. Select your connected iPhone, iPad, or Simulator.
 3. In *Signing & Capabilities*, select your Personal Team (free Apple ID).
 4. Press **Cmd + R** to run.
+
+### Option D: Browser Preview on Appetize.io (iOS Simulator Build)
+1. Run or wait for the **Build CogniApp iOS & iPadOS (.ipa)** workflow in GitHub Actions (`.github/workflows/build-ios-ipa.yml`).
+2. Once the `build-simulator` job completes, open the workflow run summary and download the **`CogniApp-iOS-Simulator`** artifact.
+3. Extract the downloaded artifact archive if GitHub Actions wraps it in a `.zip`, locating **`CogniApp-Simulator.zip`** (which contains `CogniApp.app` at the top level).
+4. Go to [Appetize.io](https://appetize.io/upload), select **iOS**, and upload `CogniApp-Simulator.zip` to launch CogniApp in a browser-based iOS Simulator.
 
 ## Current Progress & Verified State
 - Android: Full application compiled and verified with passing unit tests (`testDebugUnitTest` - 50 passing tests) and debug APK build (`assembleDebug`).

@@ -39,7 +39,7 @@
 - `App/CogniAppApp.swift` — Application entry point, window scene, and dark mode configuration
 - `Models/` — `PracticeCard.swift`, `PracticeDeck.swift`, `FeedbackState.swift`, `CardOutcome.swift`, `SessionCardResult.swift`
 - `Data/PracticeDeckRepository.swift` — 10 offline decks (86 cards total) with exact card data parity
-- `Audio/` — `CogniAudioController.swift` (`AVAudioPlayer` loop + haptics) and `SpeechRecognizerManager.swift` (`SFSpeechRecognizer`)
+- `Audio/` — `CogniAudioController.swift` (`AVAudioPlayer` loop + haptics), `CogniTtsController.swift` (`AVSpeechSynthesizer` single `en-US` voice + speaker `AVAudioSession`), and `SpeechRecognizerManager.swift` (`SFSpeechRecognizer`)
 - `ViewModels/PracticeViewModel.swift` — Observable ViewModel with state, timer, debounce, and forgiving answer matching
 - `Theme/` — `CogniColors.swift` (light/dark quiz tokens) and `CogniTypography.swift` (friendly rounded system fonts)
 - `Views/` — `SplashView.swift`, `HomeScreen.swift`, `GameScreen.swift`, `DeckPickerDialog.swift`, `ResultsView.swift`
@@ -62,17 +62,15 @@
 - `timerEnabled: Boolean` (default `false`)
 - `secondsRemaining: Int` (default `15` when timer is enabled)
 - `isTimerPaused: Boolean`
-- `isMusicEnabled: Boolean` (default `false`, alias: `backgroundMusicEnabled`)
+- `autoReadCluesEnabled: Boolean` (default `false`)
+- `isSpeaking: Boolean` (whether TTS is actively reading aloud)
 - `isHapticsAndSoundEnabled: Boolean` (default `true`, alias: `hapticSoundEnabled`)
 - `isSessionComplete: Boolean`
 - `sessionResults: List<SessionCardResult>` (recorded card-by-card outcomes for the active session)
-- `availableVoices: List<CogniVoice>` (queried offline English TTS voices)
-- `selectedVoiceName: String?` (persistent voice selection identifier)
 
 ## 4. Text-to-Speech (TTS) Architecture
-- `CogniVoice`: Immutable model representing an offline voice (`name`, `displayName`, `locale`, `isDefault`).
-- `CogniTtsController`: Wraps `TextToSpeech` on Android (`AVSpeechSynthesizer` on iOS). Filters for offline English voices (`!voice.isNetworkConnectionRequired` and locale matching `en`), sets calm speech rate (`0.88f` on Android, `0.45` on iOS) and pitch (`0.98f`), and supports sample preview phrases.
-- `VoicePreferenceStorage`: Interface for persisting selected voice preference across process restarts with `SharedPreferencesVoiceStorage` for Android runtime, `UserDefaults` on iOS, and `InMemoryVoiceStorage` for JVM unit tests.
+- **Android (`CogniTtsController.kt`):** Wraps `TextToSpeech` locked to **English (US) - Voice 24** (`TARGET_VOICE_INDEX = 23` in sorted offline English voices, with a safe `Locale.US` fallback if unavailable). Configures `AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY`, calm speech rate (`0.88f`), gentle pitch (`0.98f`), and `UtteranceProgressListener` for active Read Aloud / Stop state tracking.
+- **iOS & iPadOS (`CogniTtsController.swift`):** Wraps `AVSpeechSynthesizer` locked to the single default US English voice (`AVSpeechSynthesisVoice(language: "en-US")`) with calm speech rate (`0.45`) and gentle pitch (`0.98`). No voice picker or multi-voice preference storage is exposed in the UI.
 
 ## 5. Bundled Offline Decks (10 Decks Total)
 1. **Fruits (`Guess the Fruit` — 12 cards):** Pear, Apple, Banana, Orange, Strawberry, Guava, Lemon, Grape, Kiwi, Watermelon, Mango, Peach

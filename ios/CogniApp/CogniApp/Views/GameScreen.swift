@@ -11,6 +11,7 @@ import SwiftUI
 /// - Automatic transition to ResultsView on deck completion
 public struct GameScreen: View {
     @ObservedObject public var viewModel: PracticeViewModel
+    @ObservedObject private var ttsController = CogniTtsController.shared
     @State private var isDeckPickerPresented: Bool = false
     @FocusState private var isInputFocused: Bool
 
@@ -31,20 +32,22 @@ public struct GameScreen: View {
             } else {
                 VStack(spacing: 0) {
                     // Top Bar
-                    HStack(alignment: .center) {
-                        // Home Button
+                    HStack(alignment: .center, spacing: 8) {
+                        // Top-Left iOS Back Button (minimum 44x44pt tap target)
                         Button(action: {
+                            CogniTtsController.shared.stop()
                             viewModel.returnToHome()
                         }) {
                             HStack(spacing: 4) {
-                                Image(systemName: "house.fill")
-                                    .font(.system(size: 14))
+                                Image(systemName: "chevron.left")
+                                    .font(.system(size: 15, weight: .semibold))
                                 Text("Home")
                                     .font(CogniTypography.bodyBold(size: 14))
+                                    .lineLimit(1)
                             }
                             .foregroundColor(palette.primaryInk)
                             .padding(.horizontal, 10)
-                            .padding(.vertical, 8)
+                            .frame(minWidth: 44, minHeight: 44)
                             .background(palette.surface)
                             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                             .overlay(
@@ -52,8 +55,10 @@ public struct GameScreen: View {
                                     .stroke(palette.cardBorder, lineWidth: 1)
                             )
                         }
+                        .fixedSize(horizontal: true, vertical: false)
+                        .accessibilityLabel("Back to Home")
 
-                        Spacer()
+                        Spacer(minLength: 4)
 
                         // Centered Progress & Title
                         VStack(spacing: 2) {
@@ -61,12 +66,14 @@ public struct GameScreen: View {
                                 .font(CogniTypography.bodyBold(size: 16))
                                 .foregroundColor(palette.primaryInk)
                                 .lineLimit(1)
+                                .minimumScaleFactor(0.85)
                             Text(viewModel.cardProgressText)
                                 .font(CogniTypography.caption(size: 12))
                                 .foregroundColor(palette.secondaryInk)
+                                .lineLimit(1)
                         }
 
-                        Spacer()
+                        Spacer(minLength: 4)
 
                         // Decks Button
                         Button(action: {
@@ -77,10 +84,11 @@ public struct GameScreen: View {
                                     .font(.system(size: 14))
                                 Text("Decks")
                                     .font(CogniTypography.bodyBold(size: 14))
+                                    .lineLimit(1)
                             }
                             .foregroundColor(palette.primaryInk)
                             .padding(.horizontal, 10)
-                            .padding(.vertical, 8)
+                            .frame(minWidth: 44, minHeight: 44)
                             .background(palette.surface)
                             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                             .overlay(
@@ -88,6 +96,8 @@ public struct GameScreen: View {
                                     .stroke(palette.cardBorder, lineWidth: 1)
                             )
                         }
+                        .fixedSize(horizontal: true, vertical: false)
+                        .accessibilityLabel("Choose another category deck")
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 8)
@@ -154,8 +164,35 @@ public struct GameScreen: View {
 
                                 Spacer()
 
-                                // Right: Compact Music & Sound Toggles
+                                // Right: Compact Read Aloud, Music & Sound Toggles
                                 HStack(spacing: 6) {
+                                    // Read Aloud / Stop Button
+                                    Button(action: {
+                                        if ttsController.isSpeaking {
+                                            CogniTtsController.shared.stop()
+                                        } else if let clue = viewModel.currentCard?.clue {
+                                            CogniTtsController.shared.speak(text: clue)
+                                        }
+                                    }) {
+                                        HStack(spacing: 4) {
+                                            Image(systemName: ttsController.isSpeaking ? "stop.fill" : "speaker.wave.2.circle.fill")
+                                                .font(.system(size: 12))
+                                            Text(ttsController.isSpeaking ? "Stop" : "Read")
+                                                .font(CogniTypography.caption(size: 12))
+                                                .lineLimit(1)
+                                        }
+                                        .foregroundColor(ttsController.isSpeaking ? palette.primaryAction : palette.secondaryInk)
+                                        .padding(.horizontal, 8)
+                                        .padding(.vertical, 5)
+                                        .background(ttsController.isSpeaking ? palette.selectedOptionBg : palette.surface)
+                                        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                                .stroke(ttsController.isSpeaking ? palette.primaryAction : palette.cardBorder, lineWidth: 1)
+                                        )
+                                    }
+                                    .accessibilityLabel(ttsController.isSpeaking ? "Stop reading aloud" : "Read clue aloud")
+
                                     // Music Toggle
                                     Button(action: {
                                         viewModel.toggleMusic()

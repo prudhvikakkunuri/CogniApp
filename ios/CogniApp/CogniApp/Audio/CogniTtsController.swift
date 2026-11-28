@@ -2,104 +2,92 @@ import Foundation
 import AVFoundation
 
 /// Offline Text-to-Speech controller for CogniApp on iOS & iPadOS.
-/// Provides offline English voice querying, calm speech rate (~0.45), gentle pitch (0.98),
-/// and sample phrase preview.
-public final class CogniTtsController: NSObject, AVSpeechSynthesizerDelegate {
+/// Locked to a single default US English (`en-US`) voice with calm speech rate (~0.45)
+/// and gentle pitch (0.98), configuring `AVAudioSession` so speech plays reliably over the main speaker.
+public final class CogniTtsController: NSObject, AVSpeechSynthesizerDelegate, ObservableObject {
     public static let shared = CogniTtsController()
 
-    public static let previewPhrase = "Hello, this is CogniApp. Practice memory with calm focus."
+    public static let defaultLocale = "en-US"
     public static let calmRate: Float = 0.45
     public static let calmPitch: Float = 0.98
 
     private let synthesizer = AVSpeechSynthesizer()
+    @Published public private(set) var isSpeaking: Bool = false
 
     public override init() {
         super.init()
         synthesizer.delegate = self
     }
 
-    /// Queries installed offline English voices formatted with clean display names.
-    public func queryAvailableVoices() -> [CogniVoice] {
-        let allVoices = AVSpeechSynthesisVoice.speechVoices()
-        let defaultVoice = AVSpeechSynthesisVoice(language: "en-US")
-        let defaultId = defaultVoice?.identifier
-
-        let englishVoices = allVoices.filter { voice in
-            voice.language.lowercased().hasPrefix("en")
+    /// Resolves the single default US English (`en-US`) voice, falling back to any English voice if needed.
+    public func resolvedDefaultVoice() -> AVSpeechSynthesisVoice? {
+        if let usVoice = AVSpeechSynthesisVoice(language: Self.defaultLocale) {
+            return usVoice
         }
-
-        // Deduplicate and format cleanly
-        var result: [CogniVoice] = []
-        var seenIds = Set<String>()
-
-        for voice in englishVoices {
-            let localeLabel: String
-            if voice.language.contains("-US") {
-                localeLabel = "English (US)"
-            } else if voice.language.contains("-GB") {
-                localeLabel = "English (UK)"
-            } else if voice.language.contains("-AU") {
-                localeLabel = "English (AU)"
-            } else if voice.language.contains("-IN") {
-                localeLabel = "English (IN)"
-            } else if voice.language.contains("-CA") {
-                localeLabel = "English (CA)"
-            } else {
-                localeLabel = "English (\(voice.language))"
-            }
-
-            let cleanName = "\(voice.name) (\(localeLabel))"
-
-            if !seenIds.contains(voice.identifier) {
-                seenIds.insert(voice.identifier)
-                result.append(CogniVoice(
-                    id: voice.identifier,
-                    name: cleanName,
-                    language: localeLabel,
-                    isDefault: voice.identifier == defaultId
-                ))
-            }
+        return AVSpeechSynthesisVoice.speechVoices().first {
+            $0.language.lowercased().hasPrefix("en")
         }
-
-        // Ensure at least system default exists if empty
-        if result.isEmpty {
-            result.append(CogniVoice(
-                id: defaultId ?? "en-US",
-                name: "System Default (English)",
-                language: "English",
-                isDefault: true
-            ))
-        }
-
-        return result
     }
 
-    /// Speaks the given text using the specified voice identifier with calm pacing.
-    public func speak(text: String, voiceIdentifier: String? = nil) {
-        stop()
+    /// Configures AVAudioSession for speaker playback before speaking so TTS is never muted or routed to earpiece.
+    private func configureSpeakerAudioSession() {
+        let audioSession = AVAudioSession.sharedInstance()
+        do {
+            try audioSession.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetoothA2DP])
+            try audioSession.setActive(true)
+        } catch {
+            // Fallback to .playback if .playAndRecord fails
+            do {
+                try audioSession.setCategory(.playback, mode: .default, options: [])
+                try audioSession.setActive(true)
+            } catch {
+                print("Failed to configure AVAudioSession for TTS: \(error.localizedDescription)")
+            }
+        }
+    }
 
-        let utterance = AVSpeechUtterance(string: text)
+    /// Speaks the given text using the single default US English (`en-US`) voice with calm pacing.
+    public func speak(text: String) {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        stop()
+        configureSpeakerAudioSession()
+
+        let utterance = AVSpeechUtterance(string: trimmed)
         utterance.rate = Self.calmRate
         utterance.pitchMultiplier = Self.calmPitch
-
-        if let voiceId = voiceIdentifier, let voice = AVSpeechSynthesisVoice(identifier: voiceId) {
-            utterance.voice = voice
-        } else {
-            utterance.voice = AVSpeechSynthesisVoice(language: "en-US")
-        }
+        utterance.voice = resolvedDefaultVoice()
 
         synthesizer.speak(utterance)
-    }
-
-    /// Previews the calm sample phrase with the specified voice.
-    public func previewVoice(identifier: String?) {
-        speak(text: Self.previewPhrase, voiceIdentifier: identifier)
     }
 
     /// Stops any active speech.
     public func stop() {
         if synthesizer.isSpeaking {
             synthesizer.stopSpeaking(at: .immediate)
+        }
+        DispatchQueue.main.async {
+            self.isSpeaking = false
+        }
+    }
+
+    // MARK: - AVSpeechSynthesizerDelegate
+
+    public func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didStart utterance: AVSpeechUtterance) {
+        DispatchQueue.main.async {
+            self.isSpeaking = true
+        }
+    }
+
+    public func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+        DispatchQueue.main.async {
+            self.isSpeaking = false
+        }
+    }
+
+    public func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
+        DispatchQueue.main.async {
+            self.isSpeaking = false
         }
     }
 }

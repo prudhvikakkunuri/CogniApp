@@ -119,6 +119,15 @@ public final class SpeechRecognizerManager: ObservableObject {
             self.isListening = false
         }
 
+        // Restore speaker-routed audio session after mic recording stops so TTS and audio play loudly
+        let audioSession = AVAudioSession.sharedInstance()
+        do {
+            try audioSession.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetoothA2DP])
+            try audioSession.setActive(true)
+        } catch {
+            print("Failed to restore audio session after speech recognition: \(error.localizedDescription)")
+        }
+
         // Resume ambient background music if active
         CogniAudioController.shared.resumeAfterSpeech()
     }

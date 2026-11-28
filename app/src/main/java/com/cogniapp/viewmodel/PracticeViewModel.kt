@@ -3,10 +3,7 @@ package com.cogniapp.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cogniapp.data.FruitDeckRepository
-import com.cogniapp.data.InMemoryVoiceStorage
 import com.cogniapp.data.PracticeDeckRepository
-import com.cogniapp.data.VoicePreferenceStorage
-import com.cogniapp.model.CogniVoice
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,7 +21,7 @@ import kotlinx.coroutines.launch
  * - Shuffled card ordering on session start, deck switch, and restart, preserved across rotation
  * - Light / Dark mode toggling via [toggleDarkMode]
  * - Session card-by-card outcome tracking ([CardOutcome.MATCHED], [CardOutcome.REVEALED], [CardOutcome.SKIPPED])
- * - Independent background music toggle via [toggleMusic] / [toggleBackgroundMusic]
+ * - Independent auto-read clues toggle via [toggleAutoReadClues]
  * - Independent haptics & feedback sound toggle via [toggleHapticsAndSound] / [toggleHapticSound]
  * - Unidirectional Data Flow via [uiState] StateFlow
  * - Double-tap / rapid-click debounce protection on card navigation
@@ -32,15 +29,13 @@ import kotlinx.coroutines.launch
  * - Calm, non-punitive feedback states ([FeedbackState.MATCHED], [FeedbackState.TRY_AGAIN])
  * - Explicit reveal ("Show Answer") ensuring users are never stuck
  * - Optional, non-rushed countdown timer defaulting to OFF (15s duration when enabled)
- * - Offline TTS voice selection with local persistence
  */
 class PracticeViewModel(
-    private val deckRepository: PracticeDeckRepository = PracticeDeckRepository(),
-    private var voiceStorage: VoicePreferenceStorage = InMemoryVoiceStorage()
+    private val deckRepository: PracticeDeckRepository = PracticeDeckRepository()
 ) : ViewModel() {
 
     // Convenience constructor for backward compatibility with FruitDeckRepository
-    constructor(fruitDeckRepository: FruitDeckRepository) : this(PracticeDeckRepository(), InMemoryVoiceStorage())
+    constructor(fruitDeckRepository: FruitDeckRepository) : this(PracticeDeckRepository())
 
     private val initialDeck = deckRepository.getDefaultDeck()
     private val allDecks = deckRepository.getAllDecks()
@@ -59,10 +54,10 @@ class PracticeViewModel(
             feedbackState = FeedbackState.IDLE,
             timerEnabled = false,
             secondsRemaining = PracticeUiState.DEFAULT_SECONDS,
-            isMusicEnabled = false,
+            autoReadCluesEnabled = false,
+            isSpeaking = false,
             isHapticsAndSoundEnabled = true,
-            sessionResults = emptyList(),
-            selectedVoiceName = voiceStorage.getSelectedVoice()
+            sessionResults = emptyList()
         )
     )
     val uiState: StateFlow<PracticeUiState> = _uiState.asStateFlow()
@@ -162,12 +157,14 @@ class PracticeViewModel(
                 feedbackState = FeedbackState.IDLE,
                 selectedOption = null,
                 isAnswerRevealed = false,
-                timerEnabled = false,
                 secondsRemaining = PracticeUiState.DEFAULT_SECONDS,
                 isTimerPaused = false,
                 isSessionComplete = false,
                 sessionResults = emptyList()
             )
+        }
+        if (_uiState.value.timerEnabled) {
+            startTimer()
         }
     }
 
@@ -186,7 +183,6 @@ class PracticeViewModel(
                 feedbackState = FeedbackState.IDLE,
                 selectedOption = null,
                 isAnswerRevealed = false,
-                timerEnabled = false,
                 secondsRemaining = PracticeUiState.DEFAULT_SECONDS,
                 isTimerPaused = false,
                 isSessionComplete = false,
@@ -215,7 +211,6 @@ class PracticeViewModel(
                 feedbackState = FeedbackState.IDLE,
                 selectedOption = null,
                 isAnswerRevealed = false,
-                timerEnabled = false,
                 secondsRemaining = PracticeUiState.DEFAULT_SECONDS,
                 isTimerPaused = false,
                 isSessionComplete = false,
@@ -225,25 +220,27 @@ class PracticeViewModel(
     }
 
     /**
-     * Toggles background ambient music on or off.
+     * Toggles automatic clue reading on card display.
      */
-    fun toggleMusic() {
-        setMusicEnabled(!_uiState.value.isMusicEnabled)
+    fun toggleAutoReadClues() {
+        setAutoReadCluesEnabled(!_uiState.value.autoReadCluesEnabled)
     }
 
     /**
-     * Compatibility alias for toggleMusic.
+     * Explicitly sets auto-read clues state.
      */
-    fun toggleBackgroundMusic() {
-        toggleMusic()
-    }
-
-    /**
-     * Explicitly sets background music state.
-     */
-    fun setMusicEnabled(enabled: Boolean) {
+    fun setAutoReadCluesEnabled(enabled: Boolean) {
         _uiState.update { state ->
-            state.copy(isMusicEnabled = enabled)
+            state.copy(autoReadCluesEnabled = enabled)
+        }
+    }
+
+    /**
+     * Sets whether speech synthesis is actively speaking.
+     */
+    fun setIsSpeaking(speaking: Boolean) {
+        _uiState.update { state ->
+            state.copy(isSpeaking = speaking)
         }
     }
 
@@ -572,45 +569,6 @@ class PracticeViewModel(
                 isAnswerRevealed = true,
                 feedbackState = FeedbackState.IDLE
             )
-        }
-    }
-
-    /**
-     * Updates the persistent storage mechanism for voice selection.
-     */
-    fun setVoiceStorage(storage: VoicePreferenceStorage) {
-        this.voiceStorage = storage
-        val storedVoice = storage.getSelectedVoice()
-        if (!storedVoice.isNullOrBlank()) {
-            _uiState.update { state ->
-                state.copy(selectedVoiceName = storedVoice)
-            }
-        }
-    }
-
-    /**
-     * Updates the list of offline voices discovered by the system TTS engine.
-     */
-    fun setAvailableVoices(voices: List<CogniVoice>) {
-        _uiState.update { state ->
-            val activeVoice = state.selectedVoiceName
-                ?: voiceStorage.getSelectedVoice()
-                ?: voices.find { it.isDefault }?.name
-                ?: voices.firstOrNull()?.name
-            state.copy(
-                availableVoices = voices,
-                selectedVoiceName = activeVoice
-            )
-        }
-    }
-
-    /**
-     * Selects and persists the specified offline voice.
-     */
-    fun selectVoice(voiceName: String) {
-        voiceStorage.setSelectedVoice(voiceName)
-        _uiState.update { state ->
-            state.copy(selectedVoiceName = voiceName)
         }
     }
 

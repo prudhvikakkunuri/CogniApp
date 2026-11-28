@@ -1,6 +1,5 @@
 package com.cogniapp.viewmodel
 
-import com.cogniapp.model.CogniVoice
 import com.cogniapp.model.PracticeCard
 import com.cogniapp.model.PracticeDeck
 
@@ -73,7 +72,8 @@ data class SessionCardResult(
  * @property timerEnabled Whether the optional countdown timer is enabled (defaults to false).
  * @property secondsRemaining Seconds left on countdown for the current card (defaults to 15s).
  * @property isTimerPaused Whether countdown timer is temporarily paused.
- * @property isMusicEnabled Whether soothing background ambient audio is enabled (defaults to false).
+ * @property autoReadCluesEnabled Whether clues are automatically read aloud on card display (defaults to false).
+ * @property isSpeaking Whether Text-to-Speech is currently speaking.
  * @property isHapticsAndSoundEnabled Whether gentle haptic and sound cues are enabled (defaults to true).
  * @property isSessionComplete Whether the user has finished all cards in the current deck.
  * @property sessionResults List of recorded card outcomes for the current deck session.
@@ -94,12 +94,11 @@ data class PracticeUiState(
     val timerEnabled: Boolean = false,
     val secondsRemaining: Int = DEFAULT_SECONDS,
     val isTimerPaused: Boolean = false,
-    val isMusicEnabled: Boolean = false,
+    val autoReadCluesEnabled: Boolean = false,
+    val isSpeaking: Boolean = false,
     val isHapticsAndSoundEnabled: Boolean = true,
     val isSessionComplete: Boolean = false,
-    val sessionResults: List<SessionCardResult> = emptyList(),
-    val availableVoices: List<CogniVoice> = emptyList(),
-    val selectedVoiceName: String? = null
+    val sessionResults: List<SessionCardResult> = emptyList()
 ) {
     companion object {
         /**
@@ -107,12 +106,6 @@ data class PracticeUiState(
          */
         const val DEFAULT_SECONDS = 15
     }
-
-    /**
-     * Compatibility alias for background music state.
-     */
-    val backgroundMusicEnabled: Boolean
-        get() = isMusicEnabled
 
     /**
      * Compatibility alias for tactile and feedback sounds state.
@@ -178,12 +171,4 @@ data class PracticeUiState(
      */
     val skippedCount: Int
         get() = sessionResults.count { it.outcome == CardOutcome.SKIPPED }
-
-    /**
-     * Human-readable display name of the selected TTS voice.
-     */
-    val selectedVoiceDisplayName: String
-        get() = availableVoices.find { it.name == selectedVoiceName }?.displayName
-            ?: availableVoices.firstOrNull()?.displayName
-            ?: "System Default"
 }

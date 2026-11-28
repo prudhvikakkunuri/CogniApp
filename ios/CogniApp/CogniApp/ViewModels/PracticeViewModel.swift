@@ -32,15 +32,11 @@ public final class PracticeViewModel: ObservableObject {
     @Published public var isTimerPaused: Bool = false
 
     @Published public var isMusicEnabled: Bool = false
+    @Published public var autoReadCluesEnabled: Bool = false
     @Published public var isHapticsAndSoundEnabled: Bool = true
 
     @Published public var isSessionComplete: Bool = false
     @Published public var sessionResults: [SessionCardResult] = []
-
-    @Published public var availableVoices: [CogniVoice] = []
-    @Published public var selectedVoiceIdentifier: String? = nil
-
-    private static let selectedVoiceKey = "cogniapp_selected_voice_id"
 
     // MARK: - Initializer
     public init() {
@@ -48,11 +44,6 @@ public final class PracticeViewModel: ObservableObject {
         self.currentDeck = initialDeck
         self.availableDecks = deckRepository.getAllDecks()
         self.cards = initialDeck.cards.shuffled()
-
-        let voices = CogniTtsController.shared.queryAvailableVoices()
-        self.availableVoices = voices
-        let savedVoice = UserDefaults.standard.string(forKey: Self.selectedVoiceKey)
-        self.selectedVoiceIdentifier = savedVoice ?? voices.first(where: { $0.isDefault })?.id ?? voices.first?.id
     }
 
     // MARK: - Computed Properties
@@ -89,26 +80,10 @@ public final class PracticeViewModel: ObservableObject {
         CogniThemePalette(isDark: isDarkMode)
     }
 
-    public var selectedVoiceDisplayName: String {
-        if let id = selectedVoiceIdentifier, let match = availableVoices.first(where: { $0.id == id }) {
-            return match.name
-        }
-        return availableVoices.first?.name ?? "System Default (English)"
-    }
-
-    public func selectVoice(identifier: String) {
-        self.selectedVoiceIdentifier = identifier
-        UserDefaults.standard.set(identifier, forKey: Self.selectedVoiceKey)
-    }
-
-    public func previewVoice(identifier: String? = nil) {
-        let voiceId = identifier ?? selectedVoiceIdentifier
-        CogniTtsController.shared.previewVoice(identifier: voiceId)
-    }
-
     // MARK: - Session Flow
     public func startPractice() {
         stopTimer()
+        CogniTtsController.shared.stop()
         let shuffled = currentDeck.cards.shuffled()
         self.cards = shuffled
         self.currentIndex = 0
@@ -117,18 +92,24 @@ public final class PracticeViewModel: ObservableObject {
         self.speechStatusMessage = nil
         self.feedbackState = .idle
         self.isAnswerRevealed = false
-        self.timerEnabled = false
         self.secondsRemaining = Self.defaultSeconds
         self.isTimerPaused = false
         self.isSessionComplete = false
         self.sessionResults = []
         self.isSessionStarted = true
 
+        if timerEnabled {
+            startTimer()
+        }
+        if autoReadCluesEnabled, let clue = currentCard?.clue {
+            CogniTtsController.shared.speak(text: clue)
+        }
         CogniAudioController.shared.playSubtleTap(hapticsAndSoundEnabled: isHapticsAndSoundEnabled)
     }
 
     public func returnToHome() {
         stopTimer()
+        CogniTtsController.shared.stop()
         SpeechRecognizerManager.shared.stopListening()
         self.isSessionStarted = false
         self.currentIndex = 0
@@ -149,6 +130,7 @@ public final class PracticeViewModel: ObservableObject {
     public func selectDeck(id: String) {
         guard let deck = deckRepository.getDeck(id: id) else { return }
         stopTimer()
+        CogniTtsController.shared.stop()
         SpeechRecognizerManager.shared.stopListening()
         self.currentDeck = deck
         self.cards = deck.cards.shuffled()
@@ -158,7 +140,6 @@ public final class PracticeViewModel: ObservableObject {
         self.speechStatusMessage = nil
         self.feedbackState = .idle
         self.isAnswerRevealed = false
-        self.timerEnabled = false
         self.secondsRemaining = Self.defaultSeconds
         self.isTimerPaused = false
         self.isSessionComplete = false
@@ -169,6 +150,7 @@ public final class PracticeViewModel: ObservableObject {
 
     public func restartDeck() {
         stopTimer()
+        CogniTtsController.shared.stop()
         SpeechRecognizerManager.shared.stopListening()
         self.cards = currentDeck.cards.shuffled()
         self.currentIndex = 0
@@ -184,6 +166,9 @@ public final class PracticeViewModel: ObservableObject {
 
         if timerEnabled {
             startTimer()
+        }
+        if autoReadCluesEnabled, let clue = currentCard?.clue {
+            CogniTtsController.shared.speak(text: clue)
         }
         CogniAudioController.shared.playSubtleTap(hapticsAndSoundEnabled: isHapticsAndSoundEnabled)
     }
@@ -233,6 +218,7 @@ public final class PracticeViewModel: ObservableObject {
 
         guard isSessionStarted, !isSessionComplete else { return }
         stopTimer()
+        CogniTtsController.shared.stop()
         SpeechRecognizerManager.shared.stopListening()
 
         // Record outcome
@@ -268,6 +254,9 @@ public final class PracticeViewModel: ObservableObject {
             if timerEnabled {
                 startTimer()
             }
+            if autoReadCluesEnabled, let clue = currentCard?.clue {
+                CogniTtsController.shared.speak(text: clue)
+            }
         } else {
             // Completed deck
             isSessionComplete = true
@@ -283,6 +272,7 @@ public final class PracticeViewModel: ObservableObject {
 
     // MARK: - Voice / Speech-to-Text Handling
     public func toggleVoiceInput() {
+        CogniTtsController.shared.stop()
         if isListening {
             SpeechRecognizerManager.shared.stopListening()
             self.isListening = false
@@ -370,6 +360,11 @@ public final class PracticeViewModel: ObservableObject {
     public func toggleMusic() {
         isMusicEnabled.toggle()
         CogniAudioController.shared.setMusicEnabled(isMusicEnabled)
+        CogniAudioController.shared.playSubtleTap(hapticsAndSoundEnabled: isHapticsAndSoundEnabled)
+    }
+
+    public func toggleAutoReadClues() {
+        autoReadCluesEnabled.toggle()
         CogniAudioController.shared.playSubtleTap(hapticsAndSoundEnabled: isHapticsAndSoundEnabled)
     }
 

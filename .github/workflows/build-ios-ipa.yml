@@ -71,3 +71,49 @@ jobs:
           path: ios/output/CogniApp.ipa
           if-no-files-found: error
           retention-days: 14
+
+  build-simulator:
+    name: Build CogniApp.app (iOS Simulator)
+    runs-on: macos-14
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode.app
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: |
+          brew install xcodegen || true
+
+      - name: Generate Xcode Project with XcodeGen
+        run: |
+          cd ios/CogniApp
+          xcodegen generate
+
+      - name: Build for iOS Simulator
+        run: |
+          xcodebuild \
+            -project ios/CogniApp/CogniApp.xcodeproj \
+            -scheme CogniApp \
+            -sdk iphonesimulator \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            -derivedDataPath build/sim
+
+      - name: Zip CogniApp.app for Appetize.io
+        run: |
+          cd build/sim/Build/Products/Debug-iphonesimulator
+          zip -r ../../../../CogniApp-Simulator.zip CogniApp.app
+
+      - name: Upload CogniApp-Simulator.zip Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CogniApp-iOS-Simulator
+          path: build/CogniApp-Simulator.zip
+          if-no-files-found: error
+          retention-days: 14

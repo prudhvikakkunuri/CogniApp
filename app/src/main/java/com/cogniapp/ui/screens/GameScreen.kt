@@ -39,11 +39,11 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.MusicNote
-import androidx.compose.material.icons.filled.MusicOff
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.automirrored.filled.VolumeMute
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
@@ -116,7 +116,8 @@ fun GameScreen(
     onPauseTimer: () -> Unit,
     onResumeTimer: () -> Unit,
     onReturnToHome: () -> Unit,
-    onToggleMusic: () -> Unit = {},
+    onReadAloud: (String) -> Unit = {},
+    onStopSpeaking: () -> Unit = {},
     onToggleHapticsAndSound: () -> Unit = {},
     onSetListening: (Boolean) -> Unit = {},
     onSpeechResult: (String) -> Unit = {},
@@ -228,6 +229,7 @@ fun GameScreen(
             } catch (_: Exception) {}
             onSetListening(false)
         } else {
+            onStopSpeaking()
             val hasPermission = ContextCompat.checkSelfPermission(
                 context,
                 Manifest.permission.RECORD_AUDIO
@@ -317,18 +319,21 @@ fun GameScreen(
                     )
                 } else {
                     uiState.currentCard?.let { card ->
-                        // In-Game Control Strip (Timer, Music, Sounds)
+                        // In-Game Control Strip (Timer, Read Aloud / Stop, Sounds)
                         InGameControlStrip(
                             timerEnabled = uiState.timerEnabled,
                             secondsRemaining = uiState.secondsRemaining,
                             isTimerPaused = uiState.isTimerPaused,
                             isAnswerRevealed = uiState.isAnswerRevealed,
-                            isMusicEnabled = uiState.isMusicEnabled,
+                            isSpeaking = uiState.isSpeaking,
                             isHapticsAndSoundEnabled = uiState.isHapticsAndSoundEnabled,
                             onToggleTimer = onToggleTimer,
                             onPauseTimer = onPauseTimer,
                             onResumeTimer = onResumeTimer,
-                            onToggleMusic = onToggleMusic,
+                            onReadAloud = {
+                                onReadAloud(card.clue)
+                            },
+                            onStopSpeaking = onStopSpeaking,
                             onToggleHapticsAndSound = onToggleHapticsAndSound
                         )
 
@@ -488,7 +493,7 @@ private fun GameTopBar(
 /**
  * Dedicated In-Game Control Strip containing:
  * - 15-second countdown timer badge/toggle
- * - Compact background music toggle button
+ * - Compact Read Aloud / Stop button
  * - Compact sound & haptic feedback toggle button
  */
 @Composable
@@ -497,12 +502,13 @@ private fun InGameControlStrip(
     secondsRemaining: Int,
     isTimerPaused: Boolean,
     isAnswerRevealed: Boolean,
-    isMusicEnabled: Boolean,
+    isSpeaking: Boolean,
     isHapticsAndSoundEnabled: Boolean,
     onToggleTimer: () -> Unit,
     onPauseTimer: () -> Unit,
     onResumeTimer: () -> Unit,
-    onToggleMusic: () -> Unit,
+    onReadAloud: () -> Unit,
+    onStopSpeaking: () -> Unit,
     onToggleHapticsAndSound: () -> Unit
 ) {
     Row(
@@ -618,42 +624,46 @@ private fun InGameControlStrip(
             }
         }
 
-        // Right: Compact Music & Sound Toggle Buttons
+        // Right: Compact Read Aloud / Stop & Sound Toggle Buttons
         Row(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Music Toggle Button
+            // Read Aloud / Stop Button
             OutlinedButton(
-                onClick = onToggleMusic,
+                onClick = { if (isSpeaking) onStopSpeaking() else onReadAloud() },
                 modifier = Modifier
                     .defaultMinSize(minHeight = 32.dp)
                     .semantics {
                         role = Role.Button
-                        contentDescription = "Background music. Currently ${if (isMusicEnabled) "on. Tap to turn off." else "off. Tap to turn on."}"
+                        contentDescription = if (isSpeaking) {
+                            "Stop reading aloud"
+                        } else {
+                            "Read clue aloud"
+                        }
                     },
                 shape = RoundedCornerShape(8.dp),
                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                 border = androidx.compose.foundation.BorderStroke(
                     1.dp,
-                    if (isMusicEnabled) CogniTheme.colors.primaryAction else CogniTheme.colors.cardBorder
+                    if (isSpeaking) CogniTheme.colors.primaryAction else CogniTheme.colors.cardBorder
                 ),
                 colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = if (isMusicEnabled) CogniTheme.colors.selectedOptionBg else CogniTheme.colors.surface,
-                    contentColor = if (isMusicEnabled) CogniTheme.colors.primaryAction else CogniTheme.colors.secondaryInk
+                    containerColor = if (isSpeaking) CogniTheme.colors.selectedOptionBg else CogniTheme.colors.surface,
+                    contentColor = if (isSpeaking) CogniTheme.colors.primaryAction else CogniTheme.colors.secondaryInk
                 )
             ) {
                 Icon(
-                    imageVector = if (isMusicEnabled) Icons.Default.MusicNote else Icons.Default.MusicOff,
+                    imageVector = if (isSpeaking) Icons.Default.Stop else Icons.Default.RecordVoiceOver,
                     contentDescription = null,
                     modifier = Modifier.size(14.dp),
-                    tint = if (isMusicEnabled) CogniTheme.colors.primaryAction else CogniTheme.colors.secondaryInk
+                    tint = if (isSpeaking) CogniTheme.colors.primaryAction else CogniTheme.colors.secondaryInk
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
-                    text = "Music",
+                    text = if (isSpeaking) "Stop" else "Read Aloud",
                     style = CogniTheme.typography.labelLarge.copy(fontSize = 12.sp, fontWeight = FontWeight.SemiBold),
-                    color = if (isMusicEnabled) CogniTheme.colors.primaryAction else CogniTheme.colors.secondaryInk,
+                    color = if (isSpeaking) CogniTheme.colors.primaryAction else CogniTheme.colors.secondaryInk,
                     maxLines = 1,
                     softWrap = false
                 )

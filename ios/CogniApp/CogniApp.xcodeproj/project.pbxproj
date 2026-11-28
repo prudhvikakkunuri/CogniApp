@@ -13,9 +13,11 @@
 		3A41A1B926BBC7C6FEFFD96D /* FeedbackState.swift in Sources */ = {isa = PBXBuildFile; fileRef = D54AC893AA81BB2D29666748 /* FeedbackState.swift */; };
 		BE6F7A57C103FD1FAD25711C /* CardOutcome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DA99592176B10173C394BCB /* CardOutcome.swift */; };
 		69A61C9CB31117C3CBCF72DC /* SessionCardResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9A603A4DC91EE499D00027B /* SessionCardResult.swift */; };
+		A1B2C3D4E5F60718293A4B5C /* CogniVoice.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1C2D3E4F5A60718293A4B5D /* CogniVoice.swift */; };
 		2FDB0E199358B93CD41F9273 /* PracticeDeckRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = D478A61FE87D0D0CD27D3110 /* PracticeDeckRepository.swift */; };
 		CF03D9578C34BA6800A3705B /* PracticeViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6F094FC01337643444566A5 /* PracticeViewModel.swift */; };
 		0B7801C9C9C5472C1C1F47C9 /* CogniAudioController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D340990EE301A9B1AF45A37 /* CogniAudioController.swift */; };
+		C1D2E3F4A5B60718293A4B5E /* CogniTtsController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1E2F3A4B5C60718293A4B5F /* CogniTtsController.swift */; };
 		FE12655B3721DD948C991AFA /* SpeechRecognizerManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12D3AC5E0D26C5513224D0FF /* SpeechRecognizerManager.swift */; };
 		7A05C3F881ED7BC1959D6B91 /* CogniColors.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C901318C13C4BA446818CC5 /* CogniColors.swift */; };
 		AF6D7C14B34E35F434094EDC /* CogniTypography.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DFFC1B1C2AD0993FD6358C6 /* CogniTypography.swift */; };
@@ -46,9 +48,11 @@
 		D54AC893AA81BB2D29666748 /* FeedbackState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackState.swift"; sourceTree = "<group>"; };
 		1DA99592176B10173C394BCB /* CardOutcome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CardOutcome.swift"; sourceTree = "<group>"; };
 		E9A603A4DC91EE499D00027B /* SessionCardResult.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SessionCardResult.swift"; sourceTree = "<group>"; };
+		B1C2D3E4F5A60718293A4B5D /* CogniVoice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CogniVoice.swift"; sourceTree = "<group>"; };
 		D478A61FE87D0D0CD27D3110 /* PracticeDeckRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PracticeDeckRepository.swift"; sourceTree = "<group>"; };
 		E6F094FC01337643444566A5 /* PracticeViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PracticeViewModel.swift"; sourceTree = "<group>"; };
 		7D340990EE301A9B1AF45A37 /* CogniAudioController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CogniAudioController.swift"; sourceTree = "<group>"; };
+		D1E2F3A4B5C60718293A4B5F /* CogniTtsController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CogniTtsController.swift"; sourceTree = "<group>"; };
 		12D3AC5E0D26C5513224D0FF /* SpeechRecognizerManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SpeechRecognizerManager.swift"; sourceTree = "<group>"; };
 		5C901318C13C4BA446818CC5 /* CogniColors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CogniColors.swift"; sourceTree = "<group>"; };
 		9DFFC1B1C2AD0993FD6358C6 /* CogniTypography.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CogniTypography.swift"; sourceTree = "<group>"; };
@@ -132,6 +136,7 @@
 				D54AC893AA81BB2D29666748 /* FeedbackState.swift */,
 				1DA99592176B10173C394BCB /* CardOutcome.swift */,
 				E9A603A4DC91EE499D00027B /* SessionCardResult.swift */,
+				B1C2D3E4F5A60718293A4B5D /* CogniVoice.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -156,6 +161,7 @@
 			isa = PBXGroup;
 			children = (
 				7D340990EE301A9B1AF45A37 /* CogniAudioController.swift */,
+				D1E2F3A4B5C60718293A4B5F /* CogniTtsController.swift */,
 				12D3AC5E0D26C5513224D0FF /* SpeechRecognizerManager.swift */,
 			);
 			path = Audio;
@@ -306,9 +312,11 @@
 				3A41A1B926BBC7C6FEFFD96D /* FeedbackState.swift in Sources */,
 				BE6F7A57C103FD1FAD25711C /* CardOutcome.swift in Sources */,
 				69A61C9CB31117C3CBCF72DC /* SessionCardResult.swift in Sources */,
+				A1B2C3D4E5F60718293A4B5C /* CogniVoice.swift in Sources */,
 				2FDB0E199358B93CD41F9273 /* PracticeDeckRepository.swift in Sources */,
 				CF03D9578C34BA6800A3705B /* PracticeViewModel.swift in Sources */,
 				0B7801C9C9C5472C1C1F47C9 /* CogniAudioController.swift in Sources */,
+				C1D2E3F4A5B60718293A4B5E /* CogniTtsController.swift in Sources */,
 				FE12655B3721DD948C991AFA /* SpeechRecognizerManager.swift in Sources */,
 				7A05C3F881ED7BC1959D6B91 /* CogniColors.swift in Sources */,
 				AF6D7C14B34E35F434094EDC /* CogniTypography.swift in Sources */,

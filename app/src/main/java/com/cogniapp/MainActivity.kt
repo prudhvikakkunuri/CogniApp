@@ -10,7 +10,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import com.cogniapp.audio.CogniAudioController
 import com.cogniapp.audio.CogniTtsController
-import com.cogniapp.data.SharedPreferencesVoiceStorage
 import com.cogniapp.ui.screens.GameScreen
 import com.cogniapp.ui.screens.HomeScreen
 import com.cogniapp.ui.theme.CogniAppTheme
@@ -22,30 +21,39 @@ class MainActivity : ComponentActivity() {
     private val viewModel: PracticeViewModel by viewModels()
     private val audioController by lazy { CogniAudioController(this) }
     private val ttsController by lazy {
-        CogniTtsController(this) { voices ->
-            viewModel.setAvailableVoices(voices)
+        CogniTtsController(this).apply {
+            onSpeakingStateChanged = { speaking ->
+                viewModel.setIsSpeaking(speaking)
+            }
         }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        viewModel.setVoiceStorage(SharedPreferencesVoiceStorage(applicationContext))
 
         setContent {
             val uiState by viewModel.uiState.collectAsState()
 
             CogniAppTheme(darkTheme = uiState.isDarkMode) {
-                // Synchronize background ambient music with state
-                LaunchedEffect(uiState.isMusicEnabled) {
-                    audioController.setMusicEnabled(uiState.isMusicEnabled)
+                // Stop TTS when active voice listening starts so mic hears user clearly
+                LaunchedEffect(uiState.isListening) {
+                    if (uiState.isListening) {
+                        ttsController.stop()
+                    }
                 }
 
-                // Pause background music during active voice listening so mic hears user voice clearly
-                LaunchedEffect(uiState.isListening, uiState.isMusicEnabled) {
-                    if (uiState.isListening) {
-                        audioController.pauseMusicForSpeech()
-                    } else if (uiState.isMusicEnabled) {
-                        audioController.resumeMusicAfterSpeech()
+                // Auto-read clue aloud on card display when Auto-Read Clues is enabled
+                LaunchedEffect(
+                    uiState.isSessionStarted,
+                    uiState.currentIndex,
+                    uiState.currentCard?.id,
+                    uiState.autoReadCluesEnabled,
+                    uiState.isSessionComplete
+                ) {
+                    if (uiState.isSessionStarted && !uiState.isSessionComplete && uiState.autoReadCluesEnabled) {
+                        uiState.currentCard?.clue?.let { clue ->
+                            ttsController.speak(clue)
+                        }
                     }
                 }
 
@@ -58,6 +66,7 @@ class MainActivity : ComponentActivity() {
 
                 // Intercept system/hardware back press during gameplay to return to Home screen
                 BackHandler(enabled = uiState.isSessionStarted) {
+                    ttsController.stop()
                     viewModel.returnToHome()
                 }
 
@@ -66,16 +75,9 @@ class MainActivity : ComponentActivity() {
                         uiState = uiState,
                         onSelectDeck = viewModel::selectDeck,
                         onToggleTimer = viewModel::toggleTimer,
-                        onToggleMusic = viewModel::toggleMusic,
+                        onToggleAutoReadClues = viewModel::toggleAutoReadClues,
                         onToggleHapticsAndSound = viewModel::toggleHapticsAndSound,
                         onToggleDarkMode = viewModel::toggleDarkMode,
-                        onSelectVoice = { voiceName ->
-                            viewModel.selectVoice(voiceName)
-                            ttsController.setVoice(voiceName)
-                        },
-                        onPreviewVoice = { voiceName ->
-                            ttsController.previewVoice(voiceName)
-                        },
                         onStartPractice = viewModel::startPractice
                     )
                 } else {
@@ -84,14 +86,31 @@ class MainActivity : ComponentActivity() {
                         onUpdateAnswerInput = viewModel::updateAnswerInput,
                         onSubmitAnswer = viewModel::submitAnswer,
                         onRevealAnswer = viewModel::revealAnswer,
-                        onNextCard = viewModel::nextCard,
-                        onRestartDeck = viewModel::restartDeck,
-                        onSelectDeck = viewModel::selectDeck,
+                        onNextCard = {
+                            ttsController.stop()
+                            viewModel.nextCard()
+                        },
+                        onRestartDeck = {
+                            ttsController.stop()
+                            viewModel.restartDeck()
+                        },
+                        onSelectDeck = { deckId ->
+                            ttsController.stop()
+                            viewModel.selectDeck(deckId)
+                        },
                         onToggleTimer = viewModel::toggleTimer,
                         onPauseTimer = viewModel::pauseTimer,
                         onResumeTimer = viewModel::resumeTimer,
-                        onReturnToHome = viewModel::returnToHome,
-                        onToggleMusic = viewModel::toggleMusic,
+                        onReturnToHome = {
+                            ttsController.stop()
+                            viewModel.returnToHome()
+                        },
+                        onReadAloud = { text ->
+                            ttsController.speak(text)
+                        },
+                        onStopSpeaking = {
+                            ttsController.stop()
+                        },
                         onToggleHapticsAndSound = viewModel::toggleHapticsAndSound,
                         onSetListening = viewModel::setListening,
                         onSpeechResult = viewModel::onSpeechResult,
@@ -105,12 +124,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onPause() {
         super.onPause()
-        audioController.onPause()
-    }
-
-    override fun onResume() {
-        super.onResume()
-        audioController.onResume(viewModel.uiState.value.isMusicEnabled)
+        ttsController.stop()
     }
 
     override fun onDestroy() {

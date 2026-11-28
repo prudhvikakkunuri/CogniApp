@@ -51,14 +51,14 @@ CogniApp is designed as a calm, human-crafted cognitive practice workbook tailor
    - 10-Deck Responsive Grid: Large cards for all 10 decks (9 thematic decks + "All Decks Mix").
    - Preferences & Assist Card:
      - 15-Second Timer toggle (default off).
-     - Soothing Background Music toggle (default off).
+     - Auto-Read Clues toggle (default off) using a single calm `en-US` voice (`Voice 24` on Android, default `en-US` on iOS) with no voice picker UI.
      - Haptics & Feedback Sounds toggle (default on).
    - Pinned Bottom Bar: Full-width **"Play"** button (`60dp`).
-2. **Practice Screen (`GameScreen.kt`):**
-   - Single-Row Top Bar: "Home" button, centered deck title with `Card X of Y` progress, and "Decks" modal button (all non-wrapping).
+2. **Practice Screen (`GameScreen.kt` & `GameScreen.swift`):**
+   - Single-Row Top Bar: Top-left Home/Back button (using standard iOS `chevron.left` + `"Home"` with `>= 44x44pt` tap target and `"Back to Home"` accessibility label on iOS), centered deck title with `Card X of Y` progress, and "Decks" modal button (all non-wrapping with `.lineLimit(1)` / `.fixedSize` on iOS).
    - In-Game Control Strip:
      - 15-second countdown timer badge/toggle with pause and resume.
-     - Compact **Music** toggle button (with active visual highlight and TalkBack state).
+     - Compact **Read Aloud / Stop** button (with active visual highlight and TalkBack state).
      - Compact **Sound** toggle button (with active visual highlight and TalkBack state).
    - Primary Workbook Card: Crisp clue card (160dp minHeight) or gentle soft sage reveal card with emoji and status text.
    - Answer Input Zone: High-contrast text field + large Voice ("Speak") button + Submit button (`>= 60dp`, `10dp` spacing).

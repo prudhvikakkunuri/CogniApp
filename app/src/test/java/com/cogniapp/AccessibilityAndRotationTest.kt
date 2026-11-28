@@ -28,9 +28,9 @@ class AccessibilityAndRotationTest {
 
     @Test
     fun statePreservation_acrossSimulatedActivityRecreation() {
-        // 1. User starts practice, toggles music, enables dark mode, and enters an answer
+        // 1. User starts practice, toggles auto-read clues, enables dark mode, and enters an answer
         viewModel.selectDeck(PracticeDeckRepository.DECK_VEGETABLES)
-        viewModel.toggleMusic()
+        viewModel.toggleAutoReadClues()
         viewModel.toggleDarkMode()
         viewModel.startPractice()
         val target = viewModel.uiState.value.currentCard!!.correctAnswer
@@ -40,7 +40,7 @@ class AccessibilityAndRotationTest {
 
         assertTrue(viewModel.uiState.value.isSessionStarted)
         assertTrue(viewModel.uiState.value.isDarkMode)
-        assertTrue(viewModel.uiState.value.isMusicEnabled)
+        assertTrue(viewModel.uiState.value.autoReadCluesEnabled)
         assertTrue(viewModel.uiState.value.isHapticsAndSoundEnabled)
         assertEquals(1, viewModel.uiState.value.sessionResults.size)
         assertEquals(com.cogniapp.viewmodel.CardOutcome.MATCHED, viewModel.uiState.value.sessionResults[0].outcome)
@@ -60,14 +60,14 @@ class AccessibilityAndRotationTest {
 
         // Shuffled card order preserved across recreation
         assertEquals(activeCards, retainedState.cards)
-        assertTrue(retainedState.isMusicEnabled)
+        assertTrue(retainedState.autoReadCluesEnabled)
         assertTrue(retainedState.isHapticsAndSoundEnabled)
     }
 
     @Test
     fun homeScreenState_preservedAcrossActivityRecreation() {
         viewModel.selectDeck(PracticeDeckRepository.DECK_ANIMALS)
-        viewModel.toggleMusic()
+        viewModel.toggleAutoReadClues()
         viewModel.toggleDarkMode()
         assertFalse(viewModel.uiState.value.isSessionStarted)
 
@@ -75,7 +75,7 @@ class AccessibilityAndRotationTest {
         assertFalse(state.isSessionStarted)
         assertTrue(state.isDarkMode)
         assertEquals(PracticeDeckRepository.DECK_ANIMALS, state.currentDeckId)
-        assertTrue(state.isMusicEnabled)
+        assertTrue(state.autoReadCluesEnabled)
         assertTrue(state.isHapticsAndSoundEnabled)
     }
 

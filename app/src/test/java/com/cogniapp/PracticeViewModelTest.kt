@@ -1,5 +1,6 @@
 package com.cogniapp
 
+import com.cogniapp.audio.CogniTtsController
 import com.cogniapp.data.PracticeDeckRepository
 import com.cogniapp.viewmodel.FeedbackState
 import com.cogniapp.viewmodel.PracticeViewModel
@@ -57,9 +58,9 @@ class PracticeViewModelTest {
         assertFalse(state.isSessionComplete)
         assertNotNull(state.currentCard)
 
-        // Music and Sound initial states
-        assertFalse("Background music must default to false/off", state.isMusicEnabled)
-        assertEquals(state.isMusicEnabled, state.backgroundMusicEnabled)
+        // Auto-read clues, speaking state, and Sound initial states
+        assertFalse("Auto-read clues must default to false/off", state.autoReadCluesEnabled)
+        assertFalse("TTS must not be speaking initially", state.isSpeaking)
         assertTrue("Haptics and sound should default to true/on", state.isHapticsAndSoundEnabled)
         assertEquals(state.isHapticsAndSoundEnabled, state.hapticSoundEnabled)
     }
@@ -105,19 +106,17 @@ class PracticeViewModelTest {
     }
 
     @Test
-    fun musicToggle_enablesAndDisablesBackgroundMusic() {
-        assertFalse(viewModel.uiState.value.isMusicEnabled)
+    fun autoReadCluesToggle_enablesAndDisablesAutoReadClues() {
+        assertFalse(viewModel.uiState.value.autoReadCluesEnabled)
 
-        viewModel.toggleMusic()
-        assertTrue(viewModel.uiState.value.isMusicEnabled)
-        assertTrue(viewModel.uiState.value.backgroundMusicEnabled)
+        viewModel.toggleAutoReadClues()
+        assertTrue(viewModel.uiState.value.autoReadCluesEnabled)
 
-        viewModel.toggleBackgroundMusic()
-        assertFalse(viewModel.uiState.value.isMusicEnabled)
-        assertFalse(viewModel.uiState.value.backgroundMusicEnabled)
+        viewModel.toggleAutoReadClues()
+        assertFalse(viewModel.uiState.value.autoReadCluesEnabled)
 
-        viewModel.setMusicEnabled(true)
-        assertTrue(viewModel.uiState.value.isMusicEnabled)
+        viewModel.setAutoReadCluesEnabled(true)
+        assertTrue(viewModel.uiState.value.autoReadCluesEnabled)
     }
 
     @Test
@@ -475,41 +474,18 @@ class PracticeViewModelTest {
     }
 
     @Test
-    fun voiceSelection_updatesUiStateAndPersistsToStorage() {
-        val testStorage = com.cogniapp.data.InMemoryVoiceStorage()
-        val vm = PracticeViewModel(deckRepository, testStorage)
+    fun ttsSingleVoiceDefaults_lockedToUsEnglishVoice24WithCalmPacing() {
+        assertEquals(0.88f, CogniTtsController.CALM_SPEECH_RATE, 0.001f)
+        assertEquals(0.98f, CogniTtsController.CALM_PITCH, 0.001f)
+        assertEquals(24, CogniTtsController.TARGET_VOICE_NUMBER)
+        assertEquals(23, CogniTtsController.TARGET_VOICE_INDEX)
+        assertNull(CogniTtsController.resolveTargetUsVoice(null))
+        assertNull(CogniTtsController.resolveTargetUsVoice(emptyList()))
 
-        val testVoices = listOf(
-            com.cogniapp.model.CogniVoice(name = "en-us-x-sfg#female", displayName = "English (US) Calm Voice 1", locale = "en_US", isDefault = true),
-            com.cogniapp.model.CogniVoice(name = "en-gb-x-rjs#male", displayName = "English (UK) Gentle Voice 2", locale = "en_GB", isDefault = false)
-        )
-
-        vm.setAvailableVoices(testVoices)
-        assertEquals(2, vm.uiState.value.availableVoices.size)
-        assertEquals("en-us-x-sfg#female", vm.uiState.value.selectedVoiceName)
-        assertEquals("English (US) Calm Voice 1", vm.uiState.value.selectedVoiceDisplayName)
-
-        // Select second voice
-        vm.selectVoice("en-gb-x-rjs#male")
-        assertEquals("en-gb-x-rjs#male", vm.uiState.value.selectedVoiceName)
-        assertEquals("English (UK) Gentle Voice 2", vm.uiState.value.selectedVoiceDisplayName)
-        assertEquals("en-gb-x-rjs#male", testStorage.getSelectedVoice())
-    }
-
-    @Test
-    fun voiceSelection_restoresFromStorageOnInit() {
-        val preloadedStorage = com.cogniapp.data.InMemoryVoiceStorage("en-gb-x-rjs#male")
-        val vm = PracticeViewModel(deckRepository, preloadedStorage)
-
-        assertEquals("en-gb-x-rjs#male", vm.uiState.value.selectedVoiceName)
-
-        val testVoices = listOf(
-            com.cogniapp.model.CogniVoice(name = "en-us-x-sfg#female", displayName = "English (US) Calm Voice 1", locale = "en_US", isDefault = true),
-            com.cogniapp.model.CogniVoice(name = "en-gb-x-rjs#male", displayName = "English (UK) Gentle Voice 2", locale = "en_GB", isDefault = false)
-        )
-        vm.setAvailableVoices(testVoices)
-        // Stored voice must take precedence over default
-        assertEquals("en-gb-x-rjs#male", vm.uiState.value.selectedVoiceName)
-        assertEquals("English (UK) Gentle Voice 2", vm.uiState.value.selectedVoiceDisplayName)
+        assertFalse(viewModel.uiState.value.isSpeaking)
+        viewModel.setIsSpeaking(true)
+        assertTrue(viewModel.uiState.value.isSpeaking)
+        viewModel.setIsSpeaking(false)
+        assertFalse(viewModel.uiState.value.isSpeaking)
     }
 }
