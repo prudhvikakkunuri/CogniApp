@@ -8,11 +8,11 @@ extension Color {
         Scanner(string: hex).scanHexInt64(&int)
         let a, r, g, b: UInt64
         switch hex.count {
-        case 3: // RGB (12-bit)
+        case 3:
             (a, r, g, b) = (255, (int >> 8) * 17, (int >> 4 & 0xF) * 17, (int & 0xF) * 17)
-        case 6: // RGB (24-bit)
+        case 6:
             (a, r, g, b) = (255, int >> 16, int >> 8 & 0xFF, int & 0xFF)
-        case 8: // ARGB (32-bit)
+        case 8:
             (a, r, g, b) = (int >> 24, int >> 16 & 0xFF, int >> 8 & 0xFF, int & 0xFF)
         default:
             (a, r, g, b) = (255, 0, 0, 0)
@@ -28,66 +28,43 @@ extension Color {
     }
 }
 
-// MARK: - Design System Color Tokens
+// MARK: - Editorial Neo-Brutalist Color Tokens (Identical Hex Parity with Android Color.kt)
+/// Informed by Material 3 semantic color roles, Apple HIG contrast guidelines,
+/// and restrained Neo-Brutalist surface framing (zero external UI dependencies).
 public struct CogniColors {
-    // Light Canvas & Surface Tokens
-    public static let warmCanvas = Color(hex: "EFEEE3")
-    public static let cardWhite = Color(hex: "FFFFFF")
-    public static let warmBorder = Color(hex: "DEDDCF")
-    public static let warmBorderSubtle = Color(hex: "E8E7DC")
+    // Light Mode
+    public static let canvas = Color(hex: "F7F5F0")
+    public static let surface = Color(hex: "FFFFFF")
+    public static let subtle = Color(hex: "EFECE6")
+    public static let ink = Color(hex: "18181B")
+    public static let inkSecondary = Color(hex: "52525B")
+    public static let inkMuted = Color(hex: "71717A")
 
-    // Ink Tokens (High Contrast)
-    public static let crispDarkInk = Color(hex: "070706")
-    public static let slateInkSecondary = Color(hex: "4C5C5E")
-    public static let slateInkMuted = Color(hex: "A3A39D")
+    public static let accent = Color(hex: "1D4ED8")
+    public static let accentTint = Color(hex: "E8EFFE")
+    public static let completedBg = Color(hex: "DCFCE7")
+    public static let completedInk = Color(hex: "15803D")
+    public static let bestBg = Color(hex: "FEF3C7")
+    public static let bestInk = Color(hex: "B45309")
+    public static let errorBg = Color(hex: "FEE2E2")
+    public static let errorInk = Color(hex: "B91C1C")
 
-    // Thoughtful Quiz Accents
-    public static let warmAmber = Color(hex: "FAAF14")
-    public static let skyBlue = Color(hex: "2F98E8")
-    public static let skyTint = Color(hex: "E6F3FC")
-    public static let skyBorder = Color(hex: "2F98E8")
-    public static let skyText = Color(hex: "156AA3")
-    public static let deepTeal = Color(hex: "41798C")
-    public static let coralOrange = Color(hex: "E84A26")
+    // Dark Mode
+    public static let darkCanvas = Color(hex: "111315")
+    public static let darkSurface = Color(hex: "1A1D21")
+    public static let darkSubtle = Color(hex: "23272D")
+    public static let darkInk = Color(hex: "E5E7EB")
+    public static let darkInkSecondary = Color(hex: "A1A1AA")
+    public static let darkInkMuted = Color(hex: "8C929C")
 
-    // Gentle Reveal Surface
-    public static let softMintReveal = Color(hex: "EBF5F0")
-    public static let softMintBorder = Color(hex: "8DC4AA")
-
-    // Badges Light
-    public static let badgeBgLight = Color(hex: "E4E3D7")
-    public static let badgeBorderLight = Color(hex: "DEDDCF")
-    public static let badgeTextLight = Color(hex: "4C5C5E")
-
-    // Soft Light-Red Unmatched Feedback (Light Mode)
-    public static let lightRedSoftBg = Color(hex: "FDECEC")
-    public static let lightRedSoftBorder = Color(hex: "C95B5B")
-    public static let lightRedSoftText = Color(hex: "A33838")
-
-    // Dark Mode Palette
-    public static let charcoalSlateCanvas = Color(hex: "171A1E")
-    public static let slateCardElevated = Color(hex: "222830")
-    public static let slateCardBorder = Color(hex: "353C47")
-
-    public static let darkInkPrimary = Color(hex: "F3F4F6")
-    public static let darkInkSecondary = Color(hex: "9CA5B4")
-    public static let darkInkMuted = Color(hex: "747D8C")
-
-    public static let darkSkyAction = Color(hex: "3DA5F5")
-    public static let darkSkyTint = Color(hex: "183348")
-    public static let darkSkyBorder = Color(hex: "3DA5F5")
-    public static let darkSkyText = Color(hex: "80C6FA")
-
-    public static let darkSageReveal = Color(hex: "1C2E2A")
-    public static let darkSageBorder = Color(hex: "457262")
-
-    public static let darkBadgeBg = Color(hex: "2A303A")
-    public static let darkBadgeBorder = Color(hex: "3B4350")
-    public static let darkBadgeText = Color(hex: "9CA5B4")
-
-    public static let darkRoseSoftBg = Color(hex: "3A2224")
-    public static let darkRoseSoftBorder = Color(hex: "E07A7A")
-    public static let darkRoseSoftText = Color(hex: "F5A3A3")
+    public static let darkAccent = Color(hex: "60A5FA")
+    public static let darkAccentTint = Color(hex: "1E2B3D")
+    public static let darkCompletedBg = Color(hex: "132A1E")
+    public static let darkCompletedInk = Color(hex: "4ADE80")
+    public static let darkBestBg = Color(hex: "2C2211")
+    public static let darkBestInk = Color(hex: "FBBF24")
+    public static let darkErrorBg = Color(hex: "2D1418")
+    public static let darkErrorInk = Color(hex: "F87171")
 }
 
 // MARK: - Dynamic Theme Palette Resolver
@@ -95,82 +72,98 @@ public struct CogniThemePalette {
     public let isDark: Bool
 
     public var background: Color {
-        isDark ? CogniColors.charcoalSlateCanvas : CogniColors.warmCanvas
+        isDark ? CogniColors.darkCanvas : CogniColors.canvas
     }
 
     public var surface: Color {
-        isDark ? CogniColors.slateCardElevated : CogniColors.cardWhite
+        isDark ? CogniColors.darkSurface : CogniColors.surface
     }
 
     public var cardBorder: Color {
-        isDark ? CogniColors.slateCardBorder : CogniColors.warmBorder
+        isDark ? CogniColors.darkInk : CogniColors.ink
+    }
+
+    public var shadowColor: Color {
+        isDark ? Color.black : CogniColors.ink
     }
 
     public var clueCardSurface: Color {
-        isDark ? CogniColors.slateCardElevated : CogniColors.cardWhite
+        isDark ? CogniColors.darkSurface : CogniColors.surface
     }
 
     public var revealCardSurface: Color {
-        isDark ? CogniColors.darkSageReveal : CogniColors.softMintReveal
+        isDark ? CogniColors.darkCompletedBg : CogniColors.completedBg
     }
 
     public var revealCardBorder: Color {
-        isDark ? CogniColors.darkSageBorder : CogniColors.softMintBorder
+        isDark ? CogniColors.darkInk : CogniColors.ink
+    }
+
+    public var accentTeal: Color {
+        isDark ? CogniColors.darkCompletedInk : CogniColors.completedInk
     }
 
     public var primaryInk: Color {
-        isDark ? CogniColors.darkInkPrimary : CogniColors.crispDarkInk
+        isDark ? CogniColors.darkInk : CogniColors.ink
     }
 
     public var secondaryInk: Color {
-        isDark ? CogniColors.darkInkSecondary : CogniColors.slateInkSecondary
+        isDark ? CogniColors.darkInkSecondary : CogniColors.inkSecondary
     }
 
     public var mutedInk: Color {
-        isDark ? CogniColors.darkInkMuted : CogniColors.slateInkMuted
+        isDark ? CogniColors.darkInkMuted : CogniColors.inkMuted
     }
 
     public var primaryAction: Color {
-        isDark ? CogniColors.darkSkyAction : CogniColors.skyBlue
+        isDark ? CogniColors.darkAccent : CogniColors.accent
     }
 
     public var primaryActionText: Color {
-        Color.white
+        isDark ? CogniColors.darkCanvas : CogniColors.surface
     }
 
     public var selectedOptionBg: Color {
-        isDark ? CogniColors.darkSkyTint : CogniColors.skyTint
+        isDark ? CogniColors.darkAccentTint : CogniColors.accentTint
     }
 
     public var selectedOptionBorder: Color {
-        isDark ? CogniColors.darkSkyBorder : CogniColors.skyBorder
+        isDark ? CogniColors.darkAccent : CogniColors.accent
     }
 
     public var selectedOptionText: Color {
-        isDark ? CogniColors.darkSkyText : CogniColors.skyText
+        isDark ? CogniColors.darkInk : CogniColors.ink
     }
 
     public var badgeBg: Color {
-        isDark ? CogniColors.darkBadgeBg : CogniColors.badgeBgLight
+        isDark ? CogniColors.darkSubtle : CogniColors.subtle
     }
 
     public var badgeBorder: Color {
-        isDark ? CogniColors.darkBadgeBorder : CogniColors.badgeBorderLight
+        isDark ? CogniColors.darkInk : CogniColors.ink
     }
 
     public var badgeText: Color {
-        isDark ? CogniColors.darkBadgeText : CogniColors.badgeTextLight
+        isDark ? CogniColors.darkInkSecondary : CogniColors.inkSecondary
     }
 
     public var unmatchedBg: Color {
-        isDark ? CogniColors.darkRoseSoftBg : CogniColors.lightRedSoftBg
+        isDark ? CogniColors.darkErrorBg : CogniColors.errorBg
     }
 
     public var unmatchedBorder: Color {
-        isDark ? CogniColors.darkRoseSoftBorder : CogniColors.lightRedSoftBorder
+        isDark ? CogniColors.darkErrorInk : CogniColors.errorInk
     }
 
     public var unmatchedText: Color {
-        isDark ? CogniColors.darkRoseSoftText : CogniColors.lightRedSoftText
+        isDark ? CogniColors.darkErrorInk : CogniColors.errorInk
+    }
+
+    public var bestBg: Color {
+        isDark ? CogniColors.darkBestBg : CogniColors.bestBg
+    }
+
+    public var bestInk: Color {
+        isDark ? CogniColors.darkBestInk : CogniColors.bestInk
     }
 }

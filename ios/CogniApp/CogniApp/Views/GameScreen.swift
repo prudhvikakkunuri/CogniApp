@@ -107,112 +107,164 @@ public struct GameScreen: View {
                     // Scrollable Practice Content
                     ScrollView {
                         VStack(spacing: 14) {
-                            // In-Game Control Strip
-                            HStack {
-                                // Left: 15s Timer Controls
-                                HStack(spacing: 6) {
-                                    Image(systemName: "timer")
-                                        .font(.system(size: 14))
-                                        .foregroundColor(palette.secondaryInk)
+                            // 2-Row Neo-Brutalist Control Strip (never clips "Sound" when timer is active)
+                            VStack(spacing: 8) {
+                                HStack {
+                                    if !viewModel.timerEnabled {
+                                        Button(action: { viewModel.toggleTimer() }) {
+                                            HStack(spacing: 4) {
+                                                Image(systemName: "timer")
+                                                    .font(.system(size: 12, weight: .bold))
+                                                Text("Timer")
+                                                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                                                    .lineLimit(1)
+                                            }
+                                            .foregroundColor(palette.secondaryInk)
+                                            .padding(.horizontal, 10)
+                                            .frame(minHeight: 36)
+                                            .brutalistFrame(
+                                                background: palette.surface,
+                                                border: palette.cardBorder,
+                                                shadow: palette.shadowColor,
+                                                borderWidth: 1.5,
+                                                offsetX: 2,
+                                                offsetY: 2,
+                                                cornerRadius: 6
+                                            )
+                                        }
+                                        .buttonStyle(.plain)
+                                    } else {
+                                        HStack(spacing: 4) {
+                                            Image(systemName: "timer")
+                                                .font(.system(size: 12, weight: .bold))
+                                            Text(viewModel.isTimerPaused ? "\(viewModel.secondsRemaining) s (Paused)" : "\(viewModel.secondsRemaining) s")
+                                                .font(.system(size: 12, weight: .heavy, design: .rounded).monospacedDigit())
+                                                .lineLimit(1)
+                                        }
+                                        .foregroundColor(palette.primaryInk)
+                                        .padding(.horizontal, 10)
+                                        .frame(minHeight: 36)
+                                        .brutalistFrame(
+                                            background: palette.selectedOptionBg,
+                                            border: palette.cardBorder,
+                                            shadow: palette.shadowColor,
+                                            borderWidth: 1.5,
+                                            offsetX: 2,
+                                            offsetY: 2,
+                                            cornerRadius: 6
+                                        )
+                                    }
 
-                                    if viewModel.timerEnabled {
-                                        Text("\(viewModel.secondsRemaining)s")
-                                            .font(CogniTypography.bodyBold(size: 13))
-                                            .foregroundColor(viewModel.secondsRemaining <= 5 ? palette.unmatchedBorder : palette.primaryInk)
+                                    Spacer()
 
+                                    HStack(spacing: 8) {
                                         Button(action: {
-                                            if viewModel.isTimerPaused {
-                                                viewModel.resumeTimer()
-                                            } else {
-                                                viewModel.pauseTimer()
+                                            if ttsController.isSpeaking {
+                                                CogniTtsController.shared.stop()
+                                            } else if let clue = viewModel.currentCard?.clue {
+                                                CogniTtsController.shared.speak(text: clue)
                                             }
                                         }) {
-                                            Image(systemName: viewModel.isTimerPaused ? "play.fill" : "pause.fill")
-                                                .font(.system(size: 11))
-                                                .foregroundColor(palette.primaryInk)
-                                                .padding(4)
-                                                .background(palette.surface)
-                                                .clipShape(Circle())
+                                            HStack(spacing: 4) {
+                                                Image(systemName: ttsController.isSpeaking ? "stop.fill" : "speaker.wave.2.circle.fill")
+                                                    .font(.system(size: 12, weight: .bold))
+                                                Text(ttsController.isSpeaking ? "Stop" : "Read Aloud")
+                                                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                                                    .lineLimit(1)
+                                            }
+                                            .foregroundColor(palette.primaryInk)
+                                            .padding(.horizontal, 10)
+                                            .frame(minHeight: 36)
+                                            .brutalistFrame(
+                                                background: ttsController.isSpeaking ? palette.selectedOptionBg : palette.surface,
+                                                border: palette.cardBorder,
+                                                shadow: palette.shadowColor,
+                                                borderWidth: 1.5,
+                                                offsetX: 2,
+                                                offsetY: 2,
+                                                cornerRadius: 6
+                                            )
                                         }
+                                        .buttonStyle(.plain)
+                                        .accessibilityLabel(ttsController.isSpeaking ? "Stop reading aloud" : "Read clue aloud")
 
-                                        Button("Off") {
-                                            viewModel.toggleTimer()
+                                        Button(action: { viewModel.toggleHapticsAndSound() }) {
+                                            HStack(spacing: 4) {
+                                                Image(systemName: viewModel.isHapticsAndSoundEnabled ? "speaker.wave.2.fill" : "speaker.slash.fill")
+                                                    .font(.system(size: 12, weight: .bold))
+                                                Text("Sound")
+                                                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                                                    .lineLimit(1)
+                                            }
+                                            .foregroundColor(palette.primaryInk)
+                                            .padding(.horizontal, 10)
+                                            .frame(minHeight: 36)
+                                            .brutalistFrame(
+                                                background: viewModel.isHapticsAndSoundEnabled ? palette.selectedOptionBg : palette.surface,
+                                                border: palette.cardBorder,
+                                                shadow: palette.shadowColor,
+                                                borderWidth: 1.5,
+                                                offsetX: 2,
+                                                offsetY: 2,
+                                                cornerRadius: 6
+                                            )
                                         }
-                                        .font(CogniTypography.caption(size: 11))
-                                        .foregroundColor(palette.secondaryInk)
-                                        .padding(.horizontal, 6)
-                                        .padding(.vertical, 2)
-                                        .background(palette.surface)
-                                        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-                                    } else {
-                                        Button(action: {
-                                            viewModel.toggleTimer()
-                                        }) {
-                                            Text("Timer Off")
-                                                .font(CogniTypography.caption(size: 12))
-                                                .foregroundColor(palette.secondaryInk)
-                                                .padding(.horizontal, 8)
-                                                .padding(.vertical, 4)
-                                                .background(palette.surface)
-                                                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-                                                .overlay(
-                                                    RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                                        .stroke(palette.cardBorder, lineWidth: 1)
-                                                )
-                                        }
+                                        .buttonStyle(.plain)
                                     }
                                 }
 
-                                Spacer()
-
-                                // Right: Compact Read Aloud & Sound Toggles
-                                HStack(spacing: 8) {
-                                    // Read Aloud / Stop Button
-                                    Button(action: {
-                                        if ttsController.isSpeaking {
-                                            CogniTtsController.shared.stop()
-                                        } else if let clue = viewModel.currentCard?.clue {
-                                            CogniTtsController.shared.speak(text: clue)
+                                if viewModel.timerEnabled {
+                                    HStack(spacing: 8) {
+                                        if !viewModel.isAnswerRevealed {
+                                            Button(action: {
+                                                if viewModel.isTimerPaused {
+                                                    viewModel.resumeTimer()
+                                                } else {
+                                                    viewModel.pauseTimer()
+                                                }
+                                            }) {
+                                                HStack(spacing: 4) {
+                                                    Image(systemName: viewModel.isTimerPaused ? "play.fill" : "pause.fill")
+                                                        .font(.system(size: 11, weight: .bold))
+                                                    Text(viewModel.isTimerPaused ? "Resume" : "Pause")
+                                                        .font(.system(size: 12, weight: .bold, design: .rounded))
+                                                        .lineLimit(1)
+                                                }
+                                                .foregroundColor(palette.primaryInk)
+                                                .padding(.horizontal, 12)
+                                                .frame(minHeight: 36)
+                                                .brutalistFrame(
+                                                    background: palette.surface,
+                                                    border: palette.cardBorder,
+                                                    shadow: palette.shadowColor,
+                                                    borderWidth: 1.5,
+                                                    offsetX: 2,
+                                                    offsetY: 2,
+                                                    cornerRadius: 6
+                                                )
+                                            }
+                                            .buttonStyle(.plain)
                                         }
-                                    }) {
-                                        HStack(spacing: 4) {
-                                            Image(systemName: ttsController.isSpeaking ? "stop.fill" : "speaker.wave.2.circle.fill")
-                                                .font(.system(size: 12))
-                                            Text(ttsController.isSpeaking ? "Stop" : "Read")
-                                                .font(CogniTypography.caption(size: 12))
+
+                                        Button(action: { viewModel.toggleTimer() }) {
+                                            Text("Timer Off")
+                                                .font(.system(size: 12, weight: .bold, design: .rounded))
                                                 .lineLimit(1)
+                                                .foregroundColor(palette.secondaryInk)
+                                                .padding(.horizontal, 12)
+                                                .frame(minHeight: 36)
+                                                .brutalistFrame(
+                                                    background: palette.surface,
+                                                    border: palette.cardBorder,
+                                                    shadow: palette.shadowColor,
+                                                    borderWidth: 1.5,
+                                                    offsetX: 2,
+                                                    offsetY: 2,
+                                                    cornerRadius: 6
+                                                )
                                         }
-                                        .foregroundColor(ttsController.isSpeaking ? palette.primaryAction : palette.secondaryInk)
-                                        .padding(.horizontal, 8)
-                                        .padding(.vertical, 5)
-                                        .background(ttsController.isSpeaking ? palette.selectedOptionBg : palette.surface)
-                                        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-                                        .overlay(
-                                            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                                .stroke(ttsController.isSpeaking ? palette.primaryAction : palette.cardBorder, lineWidth: 1)
-                                        )
-                                    }
-                                    .accessibilityLabel(ttsController.isSpeaking ? "Stop reading aloud" : "Read clue aloud")
-
-                                    // Sound Toggle
-                                    Button(action: {
-                                        viewModel.toggleHapticsAndSound()
-                                    }) {
-                                        HStack(spacing: 4) {
-                                            Image(systemName: viewModel.isHapticsAndSoundEnabled ? "speaker.wave.2.fill" : "speaker.slash.fill")
-                                                .font(.system(size: 12))
-                                            Text("Sound")
-                                                .font(CogniTypography.caption(size: 12))
-                                        }
-                                        .foregroundColor(viewModel.isHapticsAndSoundEnabled ? palette.primaryAction : palette.secondaryInk)
-                                        .padding(.horizontal, 8)
-                                        .padding(.vertical, 5)
-                                        .background(viewModel.isHapticsAndSoundEnabled ? palette.selectedOptionBg : palette.surface)
-                                        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-                                        .overlay(
-                                            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                                .stroke(viewModel.isHapticsAndSoundEnabled ? palette.primaryAction : palette.cardBorder, lineWidth: 1)
-                                        )
+                                        .buttonStyle(.plain)
+                                        Spacer()
                                     }
                                 }
                             }
@@ -221,11 +273,11 @@ public struct GameScreen: View {
                             // Balanced Clue or Answer Card
                             if let card = viewModel.currentCard {
                                 ZStack {
-                                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                    RoundedRectangle(cornerRadius: 8, style: .continuous)
                                         .fill(viewModel.isAnswerRevealed ? palette.revealCardSurface : palette.clueCardSurface)
                                         .overlay(
-                                            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                                                .stroke(viewModel.isAnswerRevealed ? palette.revealCardBorder : palette.cardBorder, lineWidth: 1.5)
+                                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                                .stroke(palette.cardBorder, lineWidth: 2.5)
                                         )
 
                                     VStack(spacing: 12) {
@@ -409,9 +461,15 @@ public struct GameScreen: View {
                             .foregroundColor(palette.primaryActionText)
                             .frame(maxWidth: .infinity)
                             .frame(height: 60)
-                            .background(palette.primaryAction)
-                            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                            .shadow(color: palette.primaryAction.opacity(0.3), radius: 6, x: 0, y: 3)
+                            .brutalistFrame(
+                                background: palette.primaryAction,
+                                border: palette.cardBorder,
+                                shadow: palette.shadowColor,
+                                borderWidth: 2.5,
+                                offsetX: 4,
+                                offsetY: 4,
+                                cornerRadius: 8
+                            )
                         }
                         .padding(.horizontal, 16)
                         .padding(.vertical, 10)

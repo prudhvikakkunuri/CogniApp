@@ -7,7 +7,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
 /**
- * Clean, friendly display and sans-serif typography tailored for a warm quiz-style cognitive workbook:
+ * Clean, friendly display and sans-serif typography tailored for a warm quiz-style clue & guessing game:
  * - Friendly display headings with strong character and generous line-height
  * - Crisp, large clue text (24sp / 36sp line-height = 1.5x)
  * - Clear category titles and section headers

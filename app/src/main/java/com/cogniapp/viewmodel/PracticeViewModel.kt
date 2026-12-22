@@ -3,7 +3,11 @@ package com.cogniapp.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cogniapp.data.FruitDeckRepository
+import com.cogniapp.data.GameProgressStore
+import com.cogniapp.data.InMemoryGameProgressStore
 import com.cogniapp.data.PracticeDeckRepository
+import com.cogniapp.data.SessionCardReport
+import com.cogniapp.data.SessionReport
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -11,9 +15,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.util.UUID
 
 /**
- * ViewModel managing the cognitive practice session for CogniApp.
+ * ViewModel managing the clue & guessing game session for CogniApp.
  *
  * Implements:
  * - Dedicated launch / home screen flow via [isSessionStarted], [startPractice], [returnToHome]
@@ -31,14 +36,22 @@ import kotlinx.coroutines.launch
  * - Optional, non-rushed countdown timer defaulting to OFF (15s duration when enabled)
  */
 class PracticeViewModel(
-    private val deckRepository: PracticeDeckRepository = PracticeDeckRepository()
+    private val deckRepository: PracticeDeckRepository = PracticeDeckRepository(),
+    private var progressStore: GameProgressStore = InMemoryGameProgressStore()
 ) : ViewModel() {
 
+    // Explicit no-arg constructor for AndroidX viewModels() reflection safety
+    constructor() : this(PracticeDeckRepository(), InMemoryGameProgressStore())
+
     // Convenience constructor for backward compatibility with FruitDeckRepository
-    constructor(fruitDeckRepository: FruitDeckRepository) : this(PracticeDeckRepository())
+    constructor(fruitDeckRepository: FruitDeckRepository) : this(PracticeDeckRepository(), InMemoryGameProgressStore())
+
+    // Convenience constructor preserving existing (PracticeDeckRepository) call sites
+    constructor(deckRepository: PracticeDeckRepository) : this(deckRepository, InMemoryGameProgressStore())
 
     private val initialDeck = deckRepository.getDefaultDeck()
     private val allDecks = deckRepository.getAllDecks()
+    private val initialProgress = progressStore.loadProgress()
 
     private val _uiState = MutableStateFlow(
         PracticeUiState(
@@ -57,13 +70,65 @@ class PracticeViewModel(
             autoReadCluesEnabled = false,
             isSpeaking = false,
             isHapticsAndSoundEnabled = true,
-            sessionResults = emptyList()
+            sessionResults = emptyList(),
+            deckProgressMap = initialProgress.deckProgress,
+            sessionHistory = initialProgress.sessionHistory
         )
     )
     val uiState: StateFlow<PracticeUiState> = _uiState.asStateFlow()
 
     private var timerJob: Job? = null
     private var lastAdvanceTimestampMs: Long = 0L
+    private var currentSessionSaved: Boolean = false
+
+    /**
+     * Attaches the persistent [GameProgressStore] (e.g. SharedPreferences-backed)
+     * and loads previously saved deck progress and game reports into UI state.
+     */
+    fun attachProgressStore(store: GameProgressStore) {
+        progressStore = store
+        val loaded = store.loadProgress()
+        _uiState.update { state ->
+            state.copy(
+                deckProgressMap = loaded.deckProgress,
+                sessionHistory = loaded.sessionHistory
+            )
+        }
+    }
+
+    /**
+     * Selects a report to display in the Deck Report Detail view, or null to return to list.
+     */
+    fun selectReport(report: SessionReport?) {
+        _uiState.update { state ->
+            state.copy(selectedReport = report)
+        }
+    }
+
+    /**
+     * Launches a new practice session for a deck directly from a saved report.
+     */
+    fun playDeckFromReport(deckId: String) {
+        selectReport(null)
+        selectDeck(deckId)
+        startPractice()
+    }
+
+    /**
+     * Clears all locally saved deck completions, scores, and game reports.
+     */
+    fun clearAllProgress() {
+        val cleared = progressStore.clearProgress()
+        _uiState.update { state ->
+            state.copy(
+                deckProgressMap = cleared.deckProgress,
+                sessionHistory = cleared.sessionHistory,
+                isNewBestScore = false,
+                previousScoreForLastSession = null,
+                selectedReport = null
+            )
+        }
+    }
 
     companion object {
         /**
@@ -143,6 +208,7 @@ class PracticeViewModel(
      */
     fun startPractice() {
         stopTimer()
+        currentSessionSaved = false
         val deck = _uiState.value.currentDeck ?: initialDeck
         val shuffledCards = deck.cards.shuffled()
 
@@ -160,7 +226,9 @@ class PracticeViewModel(
                 secondsRemaining = PracticeUiState.DEFAULT_SECONDS,
                 isTimerPaused = false,
                 isSessionComplete = false,
-                sessionResults = emptyList()
+                sessionResults = emptyList(),
+                isNewBestScore = false,
+                previousScoreForLastSession = null
             )
         }
         if (_uiState.value.timerEnabled) {
@@ -173,6 +241,7 @@ class PracticeViewModel(
      */
     fun returnToHome() {
         stopTimer()
+        currentSessionSaved = false
         _uiState.update { state ->
             state.copy(
                 isSessionStarted = false,
@@ -186,7 +255,9 @@ class PracticeViewModel(
                 secondsRemaining = PracticeUiState.DEFAULT_SECONDS,
                 isTimerPaused = false,
                 isSessionComplete = false,
-                sessionResults = emptyList()
+                sessionResults = emptyList(),
+                isNewBestScore = false,
+                previousScoreForLastSession = null
             )
         }
     }
@@ -198,6 +269,7 @@ class PracticeViewModel(
         val targetDeck = deckRepository.getDeck(deckId) ?: return
 
         stopTimer()
+        currentSessionSaved = false
         val shuffledCards = targetDeck.cards.shuffled()
 
         _uiState.update { state ->
@@ -214,7 +286,9 @@ class PracticeViewModel(
                 secondsRemaining = PracticeUiState.DEFAULT_SECONDS,
                 isTimerPaused = false,
                 isSessionComplete = false,
-                sessionResults = emptyList()
+                sessionResults = emptyList(),
+                isNewBestScore = false,
+                previousScoreForLastSession = null
             )
         }
     }
@@ -440,7 +514,44 @@ class PracticeViewModel(
                 startTimer()
             }
         } else {
-            // Reached end of current deck
+            // Reached end of current deck: save progress & report exactly once per session
+            val matchedScore = updatedResults.count { it.outcome == CardOutcome.MATCHED }
+            val revealedCount = updatedResults.count { it.outcome == CardOutcome.REVEALED }
+            val skippedCount = updatedResults.count { it.outcome == CardOutcome.SKIPPED }
+            val deckId = current.currentDeckId
+            val previousProgress = current.deckProgressMap[deckId]
+            val previousScore = previousProgress?.takeIf { it.playCount > 0 }?.lastScore
+            val isNewBest = (previousProgress == null && matchedScore > 0) ||
+                (previousProgress != null && matchedScore > previousProgress.bestScore)
+
+            val savedSnapshot = if (!currentSessionSaved) {
+                currentSessionSaved = true
+                val cardReports = updatedResults
+                    .take(GameProgressStore.MAX_CARDS_PER_REPORT)
+                    .map { item ->
+                        SessionCardReport(
+                            prompt = item.card.clue,
+                            userAnswer = item.userAnswer,
+                            expectedAnswer = item.correctAnswer,
+                            status = item.outcome.name
+                        )
+                    }
+                val report = SessionReport(
+                    id = UUID.randomUUID().toString(),
+                    deckId = deckId,
+                    deckTitle = current.deckTitle,
+                    score = matchedScore,
+                    totalCards = current.cards.size,
+                    revealedCount = revealedCount,
+                    skippedCount = skippedCount,
+                    completedAt = System.currentTimeMillis(),
+                    cardReports = cardReports
+                )
+                progressStore.recordCompletedSession(report)
+            } else {
+                null
+            }
+
             _uiState.update { state ->
                 state.copy(
                     isSessionComplete = true,
@@ -450,7 +561,11 @@ class PracticeViewModel(
                     feedbackState = FeedbackState.IDLE,
                     isAnswerRevealed = false,
                     selectedOption = null,
-                    sessionResults = updatedResults
+                    sessionResults = updatedResults,
+                    deckProgressMap = savedSnapshot?.deckProgress ?: state.deckProgressMap,
+                    sessionHistory = savedSnapshot?.sessionHistory ?: state.sessionHistory,
+                    isNewBestScore = if (savedSnapshot != null) isNewBest else state.isNewBestScore,
+                    previousScoreForLastSession = if (savedSnapshot != null) previousScore else state.previousScoreForLastSession
                 )
             }
         }
@@ -461,6 +576,7 @@ class PracticeViewModel(
      */
     fun restartDeck() {
         stopTimer()
+        currentSessionSaved = false
         val deck = _uiState.value.currentDeck ?: initialDeck
         val reshuffled = deck.cards.shuffled()
 
@@ -477,7 +593,9 @@ class PracticeViewModel(
                 secondsRemaining = PracticeUiState.DEFAULT_SECONDS,
                 isTimerPaused = false,
                 isSessionComplete = false,
-                sessionResults = emptyList()
+                sessionResults = emptyList(),
+                isNewBestScore = false,
+                previousScoreForLastSession = null
             )
         }
         if (_uiState.value.timerEnabled) {

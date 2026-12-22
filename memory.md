@@ -2,7 +2,7 @@
 
 ## Project Context
 - **App Name:** CogniApp
-- **Goal:** Calm, human-crafted cognitive practice workbook for Alzheimer's patients and caregivers.
+- **Goal:** Fun, casual clue & guessing game for all ages.
 - **Environment:** Built with Antigravity using Kotlin and Jetpack Compose.
 
 ## Key Guardrails for Implementation
@@ -47,7 +47,7 @@
   - Added independent controls for **Background Music** and **Haptic & Feedback Sounds** on both `HomeScreen` and `GameScreen` (control strip).
   - Adaptive layout with `Modifier.widthIn(max = 680.dp)` content constraints and 2-to-3 column grids for phones and tablets.
 - [x] **Calm Game Results Summary, Light/Dark Mode Toggle & Real Ambient Music Loop:**
-  - Added calm, respectful `SessionCompleteView` with completed deck title, gentle outcome statistics ("Recalled Directly", "Answer Viewed", "Skipped"), adult cognitive reinforcement, card-by-card recap, and large `>= 60dp` action buttons ("Play Again", "Choose Another Category", "Return to Home").
+  - Added `SessionCompleteView` with completed deck title, outcome statistics ("Matched Directly", "Answer Viewed", "Skipped"), card-by-card recap, and large `>= 60dp` action buttons ("Play Again", "Choose Another Category", "Return to Home").
   - Added Light / Dark mode toggle button in `HomeScreen` header with `>= 48dp` touch target, TalkBack accessibility descriptions, and a high-contrast dark palette (`CharcoalSlateCanvas` `#171A1F`, elevated slate cards `#22262E` with `#3A404B` borders, off-white ink `#F3F1EC`, and dark pine/sage accents).
   - Bundled 16-bit PCM ambient electric piano / harmonic pad chord loop (`ambient_calm_loop.wav` in `res/raw`) at gentle comfortable volume (`~0.30f`) with automatic pause during voice input and lifecycle management.
 - [x] **System Back Navigation, Results "Your answer" Label, Appreciation Note & Light-Red Unmatched Highlights:**
@@ -93,7 +93,7 @@
   - **iOS & iPadOS:**
     - Locked `CogniTtsController.swift` to the single default US English (`en-US`) voice (`AVSpeechSynthesisVoice(language: "en-US")`, falling back to any `en` voice if unavailable) with calm speech rate (`0.45`) and gentle pitch (`0.98`), using `AVAudioSession` `.playback` + `.spokenAudio` so TTS plays cleanly on both simulators and physical devices.
     - Removed background music playback (`isMusicEnabled`, `toggleMusic`, `AVAudioPlayer` loop) from `CogniAudioController.swift`, `SpeechRecognizerManager.swift`, `PracticeViewModel.swift`, `HomeScreen.swift`, `GameScreen.swift`, and `CogniAppTests.swift` for full parity with Android.
-    - Updated `HomeScreen.swift` subtitle (`"Calm memory & focus practice"`, 2-line wrap) so it never truncates, and added breathing room to `GameScreen.swift`'s top bar (`< Home` and `Decks`) and control strip (`Timer Off` | `Read / Stop` + `Sound`).
+    - Updated `HomeScreen.swift` subtitle (`"Fun clue & guessing game for all ages"`, 2-line wrap) so it never truncates, and added breathing room to `GameScreen.swift`'s top bar (`< Home` and `Decks`) and control strip (`Timer Off` | `Read / Stop` + `Sound`).
     - Synced `CogniVoice.swift` and `CogniTtsController.swift` into `ios/CogniApp/CogniApp.xcodeproj/project.pbxproj` (matching `project.yml`) so all Swift sources compile cleanly in Xcode.
 
 ## How to Build & Sideload CogniApp on iOS / iPadOS

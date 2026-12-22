@@ -4,12 +4,19 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import com.cogniapp.audio.CogniAudioController
 import com.cogniapp.audio.CogniTtsController
+import com.cogniapp.data.SharedPreferencesGameProgressStore
+import com.cogniapp.ui.screens.BrutalistSplashOverlay
 import com.cogniapp.ui.screens.GameScreen
 import com.cogniapp.ui.screens.HomeScreen
 import com.cogniapp.ui.theme.CogniAppTheme
@@ -29,12 +36,18 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+
+        // Attach local SharedPreferences progress store (covered by backup rules, zero INTERNET)
+        viewModel.attachProgressStore(SharedPreferencesGameProgressStore(applicationContext))
 
         setContent {
             val uiState by viewModel.uiState.collectAsState()
+            var showSplash by rememberSaveable { mutableStateOf(true) }
 
             CogniAppTheme(darkTheme = uiState.isDarkMode) {
+                Box {
                 // Stop TTS when active voice listening starts so mic hears user clearly
                 LaunchedEffect(uiState.isListening) {
                     if (uiState.isListening) {
@@ -78,6 +91,9 @@ class MainActivity : ComponentActivity() {
                         onToggleAutoReadClues = viewModel::toggleAutoReadClues,
                         onToggleHapticsAndSound = viewModel::toggleHapticsAndSound,
                         onToggleDarkMode = viewModel::toggleDarkMode,
+                        onClearProgress = viewModel::clearAllProgress,
+                        onSelectReport = viewModel::selectReport,
+                        onPlayDeckFromReport = viewModel::playDeckFromReport,
                         onStartPractice = viewModel::startPractice
                     )
                 } else {
@@ -118,6 +134,11 @@ class MainActivity : ComponentActivity() {
                         onSelectOption = viewModel::selectOption
                     )
                 }
+
+                if (showSplash) {
+                    BrutalistSplashOverlay(onFinished = { showSplash = false })
+                }
+                }
             }
         }
     }
@@ -125,6 +146,8 @@ class MainActivity : ComponentActivity() {
     override fun onPause() {
         super.onPause()
         ttsController.stop()
+        viewModel.setListening(false)
+        viewModel.pauseTimer()
     }
 
     override fun onDestroy() {

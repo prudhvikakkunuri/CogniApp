@@ -1,25 +1,23 @@
 import SwiftUI
 
-/// Responsive Launch / Home Screen for CogniApp on iOS & iPadOS.
-/// Features warm bone canvas, rounded cards, clean slate typography, and pinned bottom Play button.
+/// Responsive Neo-Brutalist Home Screen for CogniApp on iOS & iPadOS.
+/// Exact parity with Android `HomeScreen.kt`.
 public struct HomeScreen: View {
     @ObservedObject public var viewModel: PracticeViewModel
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @State private var isReportsPresented: Bool = false
+    @State private var isPrivacyPresented: Bool = false
 
-    private var palette: CogniThemePalette {
-        viewModel.palette
-    }
+    private var palette: CogniThemePalette { viewModel.palette }
 
     private var columns: [GridItem] {
         if horizontalSizeClass == .regular {
-            // iPad: 3 columns
             return [
                 GridItem(.flexible(), spacing: 12),
                 GridItem(.flexible(), spacing: 12),
                 GridItem(.flexible(), spacing: 12)
             ]
         } else {
-            // iPhone: 2 columns
             return [
                 GridItem(.flexible(), spacing: 10),
                 GridItem(.flexible(), spacing: 10)
@@ -29,34 +27,34 @@ public struct HomeScreen: View {
 
     public var body: some View {
         ZStack {
-            palette.background
-                .ignoresSafeArea()
+            palette.background.ignoresSafeArea()
 
             VStack(spacing: 0) {
-                // Scrollable Content Zone
                 ScrollView {
                     VStack(alignment: .leading, spacing: 14) {
                         // Compact Header
                         HStack(alignment: .center, spacing: 12) {
                             ZStack {
-                                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                    .fill(palette.surface)
-                                    .frame(width: 46, height: 46)
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                            .stroke(palette.cardBorder, lineWidth: 1.5)
-                                    )
-                                Text("📖")
-                                    .font(.system(size: 24))
+                                Text("📖").font(.system(size: 24))
                             }
+                            .frame(width: 46, height: 46)
+                            .brutalistFrame(
+                                background: palette.primaryAction,
+                                border: palette.cardBorder,
+                                shadow: palette.shadowColor,
+                                borderWidth: 2,
+                                offsetX: 2,
+                                offsetY: 2,
+                                cornerRadius: 8
+                            )
 
-                            VStack(alignment: .leading, spacing: 3) {
+                            VStack(alignment: .leading, spacing: 2) {
                                 Text("CogniApp")
                                     .font(CogniTypography.headline(size: 22))
                                     .foregroundColor(palette.primaryInk)
 
-                                Text("Calm memory & focus practice")
-                                    .font(CogniTypography.caption(size: 13))
+                                Text("Fun clue & guessing game for all ages")
+                                    .font(CogniTypography.caption(size: 12))
                                     .foregroundColor(palette.secondaryInk)
                                     .lineLimit(2)
                                     .fixedSize(horizontal: false, vertical: true)
@@ -64,37 +62,65 @@ public struct HomeScreen: View {
 
                             Spacer()
 
-                            // Light / Dark Mode Toggle Button
-                            Button(action: {
-                                viewModel.toggleDarkMode()
-                            }) {
+                            Button(action: { viewModel.toggleDarkMode() }) {
                                 Image(systemName: viewModel.isDarkMode ? "sun.max.fill" : "moon.stars.fill")
-                                    .font(.system(size: 18, weight: .semibold))
+                                    .font(.system(size: 18, weight: .bold))
                                     .foregroundColor(palette.primaryInk)
                                     .frame(width: 44, height: 44)
-                                    .background(palette.surface)
-                                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                            .stroke(palette.cardBorder, lineWidth: 1.5)
+                                    .brutalistFrame(
+                                        background: palette.surface,
+                                        border: palette.cardBorder,
+                                        shadow: palette.shadowColor,
+                                        borderWidth: 2,
+                                        offsetX: 2,
+                                        offsetY: 2,
+                                        cornerRadius: 8
                                     )
                             }
+                            .buttonStyle(.plain)
                             .accessibilityLabel(viewModel.isDarkMode ? "Switch to Light Mode" : "Switch to Dark Mode")
                         }
                         .padding(.top, 4)
 
-                        // Section Title: Categories
-                        Text("Choose a Category")
-                            .font(CogniTypography.title(size: 18))
-                            .foregroundColor(palette.primaryInk)
-                            .padding(.top, 4)
+                        // Categories header + REPORTS button
+                        HStack(alignment: .center) {
+                            Text("Choose a Category")
+                                .font(CogniTypography.title(size: 18))
+                                .foregroundColor(palette.primaryInk)
+                            Spacer()
+                            Button(action: { isReportsPresented = true }) {
+                                HStack(spacing: 5) {
+                                    Image(systemName: "clock.arrow.circlepath")
+                                        .font(.system(size: 13, weight: .bold))
+                                    Text("REPORTS (\(viewModel.completedDecksCount)/\(viewModel.availableDecks.count))")
+                                        .font(.system(size: 11, weight: .heavy, design: .rounded).monospacedDigit())
+                                        .tracking(0.5)
+                                        .lineLimit(1)
+                                }
+                                .foregroundColor(palette.primaryInk)
+                                .padding(.horizontal, 10)
+                                .frame(minHeight: 38)
+                                .brutalistFrame(
+                                    background: palette.surface,
+                                    border: palette.cardBorder,
+                                    shadow: palette.shadowColor,
+                                    borderWidth: 2,
+                                    offsetX: 2,
+                                    offsetY: 2,
+                                    cornerRadius: 8
+                                )
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        .padding(.top, 4)
 
-                        // 10-Deck Grid
+                        // 10-Deck Responsive Grid
                         LazyVGrid(columns: columns, spacing: 10) {
                             ForEach(viewModel.availableDecks) { deck in
                                 DeckCardView(
                                     deck: deck,
                                     isSelected: viewModel.currentDeck.id == deck.id,
+                                    progress: viewModel.deckProgressMap[deck.id],
                                     palette: palette
                                 ) {
                                     viewModel.selectDeck(id: deck.id)
@@ -102,106 +128,77 @@ public struct HomeScreen: View {
                             }
                         }
 
-                        // Compact Preferences & Assist Card
-                        VStack(spacing: 12) {
-                            // 15-Second Timer Toggle
-                            HStack {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    HStack(spacing: 6) {
-                                        Image(systemName: "timer")
-                                            .foregroundColor(palette.primaryInk)
-                                        Text("Optional 15-Second Timer")
-                                            .font(CogniTypography.bodyBold(size: 15))
-                                            .foregroundColor(palette.primaryInk)
-                                    }
-                                    Text("Defaults to off so you are never rushed.")
-                                        .font(CogniTypography.caption(size: 12))
-                                        .foregroundColor(palette.secondaryInk)
-                                }
-                                Spacer()
-                                Toggle("", isOn: Binding(
+                        // Preferences & Assist Card
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text("Preferences & Assist")
+                                .font(CogniTypography.bodyBold(size: 15))
+                                .foregroundColor(palette.primaryInk)
+
+                            preferenceRow(
+                                icon: "timer",
+                                title: "15-Second Timer",
+                                subtitle: "Optional pacing. Defaults to OFF.",
+                                isOn: Binding(
                                     get: { viewModel.timerEnabled },
                                     set: { _ in viewModel.toggleTimer() }
-                                ))
-                                .labelsHidden()
-                                .tint(palette.primaryAction)
-                            }
-
-                            Divider()
-                                .background(palette.cardBorder)
-
-                            // Haptics & Feedback Sounds Toggle
-                            HStack {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    HStack(spacing: 6) {
-                                        Image(systemName: viewModel.isHapticsAndSoundEnabled ? "speaker.wave.2" : "speaker.slash")
-                                            .foregroundColor(palette.primaryInk)
-                                        Text("Haptics & Feedback Sounds")
-                                            .font(CogniTypography.bodyBold(size: 15))
-                                            .foregroundColor(palette.primaryInk)
-                                    }
-                                    Text("Gentle chimes and pleasant tactile cues.")
-                                        .font(CogniTypography.caption(size: 12))
-                                        .foregroundColor(palette.secondaryInk)
-                                }
-                                Spacer()
-                                Toggle("", isOn: Binding(
-                                    get: { viewModel.isHapticsAndSoundEnabled },
-                                    set: { _ in viewModel.toggleHapticsAndSound() }
-                                ))
-                                .labelsHidden()
-                                .tint(palette.primaryAction)
-                            }
-
-                            Divider()
-                                .background(palette.cardBorder)
-
-                            // Auto-Read Clues Toggle
-                            HStack {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    HStack(spacing: 6) {
-                                        Image(systemName: "speaker.wave.2.circle")
-                                            .foregroundColor(palette.primaryInk)
-                                        Text("Auto-Read Clues")
-                                            .font(CogniTypography.bodyBold(size: 15))
-                                            .foregroundColor(palette.primaryInk)
-                                    }
-                                    Text("Calmly read each clue aloud automatically.")
-                                        .font(CogniTypography.caption(size: 12))
-                                        .foregroundColor(palette.secondaryInk)
-                                }
-                                Spacer()
-                                Toggle("", isOn: Binding(
+                                )
+                            )
+                            Divider().background(palette.cardBorder.opacity(0.4))
+                            preferenceRow(
+                                icon: "speaker.wave.2.circle",
+                                title: "Auto-Read Clues",
+                                subtitle: "Read each clue aloud automatically.",
+                                isOn: Binding(
                                     get: { viewModel.autoReadCluesEnabled },
                                     set: { _ in viewModel.toggleAutoReadClues() }
-                                ))
-                                .labelsHidden()
-                                .tint(palette.primaryAction)
-                            }
+                                )
+                            )
+                            Divider().background(palette.cardBorder.opacity(0.4))
+                            preferenceRow(
+                                icon: viewModel.isHapticsAndSoundEnabled ? "speaker.wave.2" : "speaker.slash",
+                                title: "Haptics & Feedback Sounds",
+                                subtitle: "Gentle chime and tactile cues.",
+                                isOn: Binding(
+                                    get: { viewModel.isHapticsAndSoundEnabled },
+                                    set: { _ in viewModel.toggleHapticsAndSound() }
+                                )
+                            )
                         }
                         .padding(14)
-                        .background(palette.surface)
-                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                .stroke(palette.cardBorder, lineWidth: 1.5)
+                        .brutalistFrame(
+                            background: palette.surface,
+                            border: palette.cardBorder,
+                            shadow: palette.shadowColor,
+                            borderWidth: 2,
+                            offsetX: 3,
+                            offsetY: 3,
+                            cornerRadius: 8
                         )
                         .padding(.top, 4)
 
-                        Spacer(minLength: 16)
+                        // Privacy Policy & App Info link
+                        Button(action: { isPrivacyPresented = true }) {
+                            HStack(spacing: 6) {
+                                Image(systemName: "hand.raised.fill")
+                                    .font(.system(size: 13))
+                                Text("Privacy Policy & App Info")
+                                    .font(CogniTypography.caption(size: 13))
+                            }
+                            .foregroundColor(palette.secondaryInk)
+                            .frame(maxWidth: .infinity)
+                            .frame(minHeight: 44)
+                        }
+                        .buttonStyle(.plain)
+
+                        Spacer(minLength: 8)
                     }
                     .padding(.horizontal, 16)
                     .frame(maxWidth: 680)
                 }
 
-                // Pinned Bottom Bar: Prominent Full-Width "Play" Button
+                // Pinned Bold Sun Yellow Play CTA
                 VStack(spacing: 0) {
-                    Divider()
-                        .background(palette.cardBorder.opacity(0.6))
-
-                    Button(action: {
-                        viewModel.startPractice()
-                    }) {
+                    Button(action: { viewModel.startPractice() }) {
                         HStack(spacing: 8) {
                             Image(systemName: "play.fill")
                                 .font(.system(size: 20, weight: .bold))
@@ -211,10 +208,17 @@ public struct HomeScreen: View {
                         .foregroundColor(palette.primaryActionText)
                         .frame(maxWidth: .infinity)
                         .frame(height: 60)
-                        .background(palette.primaryAction)
-                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                        .shadow(color: palette.primaryAction.opacity(0.3), radius: 6, x: 0, y: 3)
+                        .brutalistFrame(
+                            background: palette.primaryAction,
+                            border: palette.cardBorder,
+                            shadow: palette.shadowColor,
+                            borderWidth: 2.5,
+                            offsetX: 4,
+                            offsetY: 4,
+                            cornerRadius: 8
+                        )
                     }
+                    .buttonStyle(.plain)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)
                     .frame(maxWidth: 680)
@@ -222,64 +226,123 @@ public struct HomeScreen: View {
                 .background(palette.background)
             }
         }
+        .sheet(isPresented: $isReportsPresented) {
+            ProgressReportsView(viewModel: viewModel)
+        }
+        .sheet(isPresented: $isPrivacyPresented) {
+            PrivacyPolicyView(palette: palette)
+        }
+    }
+
+    private func preferenceRow(icon: String, title: String, subtitle: String, isOn: Binding<Bool>) -> some View {
+        HStack {
+            Image(systemName: icon)
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundColor(palette.primaryInk)
+                .frame(width: 24)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(CogniTypography.bodyBold(size: 14))
+                    .foregroundColor(palette.primaryInk)
+                Text(subtitle)
+                    .font(CogniTypography.caption(size: 11))
+                    .foregroundColor(palette.secondaryInk)
+            }
+            Spacer()
+            Toggle("", isOn: isOn)
+                .labelsHidden()
+                .tint(palette.accentTeal)
+        }
     }
 }
 
-/// Category Card View for HomeScreen deck picker.
+/// Neo-Brutalist Category Card with Fresh Mint completed fill & Warm Coral selected fill.
 struct DeckCardView: View {
     let deck: PracticeDeck
     let isSelected: Bool
+    let progress: DeckProgress?
     let palette: CogniThemePalette
     let action: () -> Void
 
+    private var isCompleted: Bool { progress?.isCompleted == true }
+
+    private var cardBg: Color {
+        if isSelected { return palette.selectedOptionBg }
+        if isCompleted { return palette.revealCardSurface }
+        return palette.surface
+    }
+
+    private var scoreLine: String {
+        guard let p = progress, p.playCount > 0 else { return "Not played yet" }
+        return "Last: \(p.lastScore)/\(p.lastTotal) • Best: \(p.bestScore)"
+    }
+
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 10) {
-                // Circular Emoji Badge Container
-                ZStack {
-                    Circle()
-                        .fill(isSelected ? palette.selectedOptionBg : palette.badgeBg)
-                        .frame(width: 44, height: 44)
-                        .overlay(
-                            Circle()
-                                .stroke(isSelected ? palette.selectedOptionBorder : palette.badgeBorder, lineWidth: 1)
-                        )
-                    Text(deck.emoji)
-                        .font(.system(size: 22))
-                }
-
-                VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 8) {
+                    ZStack {
+                        Circle()
+                            .fill(isSelected ? palette.surface : palette.badgeBg)
+                            .frame(width: 34, height: 34)
+                        Text(deck.emoji).font(.system(size: 18))
+                    }
                     Text(deck.categoryLabel)
-                        .font(CogniTypography.bodyBold(size: 15))
+                        .font(CogniTypography.bodyBold(size: 14))
                         .foregroundColor(palette.primaryInk)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 2)
+                    if isSelected {
+                        Text("✓")
+                            .font(.system(size: 11, weight: .heavy))
+                            .foregroundColor(palette.primaryActionText)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(palette.primaryAction)
+                            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(palette.cardBorder, lineWidth: 1.5))
+                    } else if isCompleted {
+                        Image(systemName: "checkmark.circle.fill")
+                            .font(.system(size: 16))
+                            .foregroundColor(palette.accentTeal)
+                    }
+                }
 
+                HStack {
                     Text("\(deck.cardCount) cards")
-                        .font(CogniTypography.caption(size: 12))
+                        .font(CogniTypography.caption(size: 11))
                         .foregroundColor(palette.secondaryInk)
+                    Spacer()
+                    if isCompleted {
+                        BrutalistBadge(
+                            text: "✓ Done",
+                            background: palette.revealCardSurface,
+                            foreground: palette.primaryInk,
+                            border: palette.cardBorder
+                        )
+                    }
                 }
 
-                Spacer(minLength: 4)
-
-                if isSelected {
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.system(size: 20))
-                        .foregroundColor(palette.primaryAction)
-                }
+                Text(scoreLine)
+                    .font(.system(size: 11, weight: .semibold, design: .rounded).monospacedDigit())
+                    .foregroundColor(palette.mutedInk)
+                    .lineLimit(1)
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 10)
+            .padding(10)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .frame(minHeight: 64)
-            .background(isSelected ? palette.selectedOptionBg : palette.surface)
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .stroke(isSelected ? palette.selectedOptionBorder : palette.cardBorder, lineWidth: isSelected ? 2 : 1.5)
+            .frame(minHeight: 90)
+            .brutalistFrame(
+                background: cardBg,
+                border: palette.cardBorder,
+                shadow: palette.shadowColor,
+                borderWidth: isSelected ? 2.5 : 2,
+                offsetX: isSelected ? 4 : 3,
+                offsetY: isSelected ? 4 : 3,
+                cornerRadius: 8
             )
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(deck.categoryLabel), \(deck.cardCount) cards\(isSelected ? ", selected" : "")")
+        .accessibilityLabel("\(deck.categoryLabel), \(deck.cardCount) cards, \(scoreLine)\(isSelected ? ", selected" : "")")
     }
 }

@@ -4,7 +4,7 @@ import com.cogniapp.model.PracticeCard
 import com.cogniapp.model.PracticeDeck
 
 /**
- * Offline repository providing 10 thematic and mixed cognitive practice decks:
+ * Offline repository providing 10 thematic and mixed clue & guessing game decks:
  * 1. Fruits
  * 2. Vegetables
  * 3. Animals

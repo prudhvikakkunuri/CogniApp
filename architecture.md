@@ -2,7 +2,7 @@
 
 ## 1. Tech Stack
 - **Platforms:**
-  - **Android:** Kotlin + Jetpack Compose + Material 3 (Target SDK 34, Min SDK 24)
+  - **Android:** Kotlin + Jetpack Compose + Material 3 (Compile/Target SDK 36, Min SDK 26)
   - **iOS & iPadOS:** Swift 5.9 + SwiftUI (iOS 16.0+, Universal iPhone & iPad)
 - **State Management:**
   - Android: Unidirectional Data Flow (`StateFlow` + `ViewModel`)
@@ -14,13 +14,12 @@
   - Android: `SpeechRecognizer` + `RecognizerIntent` with `RECORD_AUDIO` permission
   - iOS: Apple `SFSpeechRecognizer` + `AVAudioEngine` with `NSMicrophoneUsageDescription` & `NSSpeechRecognitionUsageDescription`
 - **Audio & Haptics:**
-  - Bundled seamless ambient loop (`ambient_calm_loop.wav`) at volume ~0.30, auto-pausing during voice input and on app backgrounding
-  - Android: `MediaPlayer` + `Vibrator`
-  - iOS: `AVAudioPlayer` + `UIImpactFeedbackGenerator` + `AudioServicesPlaySystemSound`
+  - Android: `CogniAudioController` synthesizes a gentle two-tone confirmation chime via `AudioTrack` + tactile feedback via `Vibrator` (no ambient loop player active on Android; `ambient_calm_loop.wav` remains bundled in `res/raw/` and used on iOS).
+  - iOS: Bundled seamless ambient loop (`ambient_calm_loop.wav`) via `AVAudioPlayer` at volume ~0.30, auto-pausing during voice input and on app backgrounding, plus `UIImpactFeedbackGenerator` + `AudioServicesPlaySystemSound`.
 - **Theming:** Dual editorial themes (Light `WarmBoneCanvas` / `#EFEEE3` and Dark `CharcoalSlateCanvas` / `#171A1E`) with soft light-red highlights for unmatched answers
-- **Data Source:** Bundled multi-deck local repository (`PracticeDeckRepository`) providing 10 decks (86 cards total) for 100% offline reliability
+- **Data Source:** Bundled multi-deck local repository (`PracticeDeckRepository`) providing 10 decks (86 cards total) with local-only session state (no accounts, no developer servers, no `INTERNET` permission on Android; optional voice input delegates to the device's system `RecognitionService`)
 - **Packaging & CI/CD:**
-  - Android: Gradle debug APK (`gradlew assembleDebug`)
+  - Android: Gradle debug APK (`gradlew assembleDebug`) and Play Store release AAB (`gradlew bundleRelease`)
   - iOS: `ios/build_ipa.sh` and GitHub Actions workflow (`.github/workflows/build-ios-ipa.yml`) for sideloadable `.ipa` packaging
 
 ## 2. Package Structure
@@ -29,7 +28,8 @@
 - `model.PracticeCard` — Immutable card model (`id`, `deckId`, `category`, `difficulty`, `clue`, `options`, `correctAnswer`, `emoji`)
 - `model.PracticeDeck` — Deck metadata and card collection (`id`, `title`, `categoryLabel`, `difficulty`, `emoji`, `cards`)
 - `data.PracticeDeckRepository` — Offline repository providing 10 familiar practice decks
-- `audio.CogniAudioController` — Soothing ambient music controller (`MediaPlayer`) and gentle tactile/sound feedback
+- `audio.CogniAudioController` — Gentle two-tone confirmation chime (`AudioTrack`) and tactile haptic feedback (`Vibrator`)
+- `audio.CogniTtsController` — Calm Text-to-Speech (Read Aloud) controller locked to offline English (US) Voice 24 with safe `Locale.US` fallback
 - `viewmodel.PracticeViewModel` — Manages answer input, forgiving matching, voice recognition, card shuffling, dark mode, session result tracking, music/sound toggles, and 15s timer
 - `ui.theme` — Light and dark editorial palettes, typography scale, unmatched light-red tokens
 - `ui.screens.HomeScreen` — Launch, category picker, Light/Dark mode toggle, and preferences screen
@@ -69,7 +69,7 @@
 - `sessionResults: List<SessionCardResult>` (recorded card-by-card outcomes for the active session)
 
 ## 4. Text-to-Speech (TTS) Architecture
-- **Android (`CogniTtsController.kt`):** Wraps `TextToSpeech` locked to **English (US) - Voice 24** (`TARGET_VOICE_INDEX = 23` in sorted offline English voices, with a safe `Locale.US` fallback if unavailable). Configures `AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY`, calm speech rate (`0.88f`), gentle pitch (`0.98f`), and `UtteranceProgressListener` for active Read Aloud / Stop state tracking.
+- **Android (`CogniTtsController.kt`):** Wraps `TextToSpeech` locked to **English (US) - Voice 24** (`TARGET_VOICE_INDEX = 23` in sorted offline English voices, with a safe `Locale.US` fallback if unavailable). Configures `AudioAttributes.USAGE_MEDIA` and `AudioAttributes.CONTENT_TYPE_SPEECH`, calm speech rate (`0.88f`), gentle pitch (`0.98f`), and `UtteranceProgressListener` for active Read Aloud / Stop state tracking.
 - **iOS & iPadOS (`CogniTtsController.swift`):** Wraps `AVSpeechSynthesizer` locked to the single default US English voice (`AVSpeechSynthesisVoice(language: "en-US")`) with calm speech rate (`0.45`) and gentle pitch (`0.98`). No voice picker or multi-voice preference storage is exposed in the UI.
 
 ## 5. Bundled Offline Decks (10 Decks Total)

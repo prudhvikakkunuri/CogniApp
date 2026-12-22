@@ -1,7 +1,7 @@
 # Design Specification: CogniApp
 
 ## 1. Visual Tone & Editorial Palettes (Light & Dark)
-CogniApp is designed as a calm, human-crafted cognitive practice workbook tailored for older adults living with Alzheimer’s and their caregivers, elevated by a friendly, modern quiz-app aesthetic:
+CogniApp is designed as a fun, friendly clue & guessing game for all ages, styled with an Editorial Neo-Brutalist aesthetic:
 
 ### Light Quiz & Editorial Palette
 - **Background / Canvas (`WarmBoneCanvas` / `WarmPaper`):** `#EFEEE3` — warm, gentle bone/cream paper canvas inspired by approachable modern quiz apps, eliminating harsh display glare while providing a tactile reading surface.
@@ -69,9 +69,9 @@ CogniApp is designed as a calm, human-crafted cognitive practice workbook tailor
 3. **Calm Game Results Summary (`SessionCompleteView`):**
    - Displayed upon completing all cards in a deck.
    - Deck title and completion notice ("You finished all X cards in Y").
-   - Outcome Stat Chips: "Recalled Directly" and "Answer Viewed" (plus "Skipped" if any), with respectful, non-punitive tone.
+   - Outcome Stat Chips: "Matched Directly" and "Answer Viewed" (plus "Skipped" if any).
    - **Warm Appreciation Message:** Calm, encouraging card thanking the user for practicing and acknowledging their focus and effort in completing the deck.
-   - Educational reinforcement: "Viewing clues and recalling familiar items strengthens memory pathways and everyday focus."
+   - Encouraging note: "A fun clue and guessing game for all ages — replay any deck anytime to beat your best score!"
    - **Card-by-Card Recap:** Clue, correct answer, **"Your answer"** entry (highlighted in soft light red if unmatched, or green/pine if matched), and outcome badges.
    - Action Buttons: Large (`>= 60dp`), non-wrapping buttons for **"Play Again"**, **"Choose Another Category"**, and **"Return to Home"**.
 4. **Modal Deck Picker:**

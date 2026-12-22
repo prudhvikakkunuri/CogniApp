@@ -1,7 +1,7 @@
 package com.cogniapp.model
 
 /**
- * Immutable data model representing a card in a cognitive practice deck.
+ * Immutable data model representing a card in a clue & guessing game deck.
  *
  * @property id Unique 1-based card identifier within its deck.
  * @property deckId String identifier of the parent deck (e.g. "fruits", "vegetables").

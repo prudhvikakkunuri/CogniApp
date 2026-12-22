@@ -3,7 +3,7 @@ import SwiftUI
 /// Calm, respectful game results summary displayed when completing a deck.
 /// Fully matches Android SessionCompleteView with:
 /// - Completed deck title and card count
-/// - Gentle outcome stats ("Recalled Directly", "Answer Viewed", "Skipped")
+/// - Gentle outcome stats ("Matched Directly", "Answer Viewed", "Skipped")
 /// - Warm encouraging appreciation note acknowledging effort and focus
 /// - Adult educational reinforcement
 /// - Card-by-card recap with "Your answer" label and soft light-red styling on unmatched answers
@@ -34,12 +34,12 @@ public struct ResultsView: View {
 
                 // Outcome Stat Chips
                 HStack(spacing: 10) {
-                    // Recalled Directly
+                    // Matched Directly
                     VStack(spacing: 2) {
                         Text("\(viewModel.matchedCount)")
                             .font(CogniTypography.headline(size: 22))
                             .foregroundColor(palette.selectedOptionText)
-                        Text("Recalled Directly")
+                        Text("Matched Directly")
                             .font(CogniTypography.caption(size: 11))
                             .foregroundColor(palette.selectedOptionText)
                             .lineLimit(1)
@@ -94,24 +94,35 @@ public struct ResultsView: View {
                     }
                 }
 
-                // Warm Encouraging Appreciation Note
+                // Score Comparison & All-Ages Encouragement Note
+                let encouragementText: String = {
+                    if viewModel.isNewBestScore {
+                        return "New best score! You matched \(viewModel.matchedCount) of \(viewModel.totalCards). Your report is saved locally."
+                    } else if let prev = viewModel.previousScoreForLastSession {
+                        return "Played again! Last score: \(prev)/\(viewModel.totalCards). Great job finishing this deck!"
+                    } else {
+                        return "Nice work finishing this deck! Your score and report are saved on your device."
+                    }
+                }()
                 HStack {
-                    Text("Thank you for practicing today! Your effort and focus in completing this deck are wonderful for keeping your memory active.")
+                    Text(encouragementText)
                         .font(CogniTypography.body(size: 14))
-                        .foregroundColor(palette.selectedOptionText)
+                        .foregroundColor(palette.primaryInk)
                         .multilineTextAlignment(.center)
                         .padding(14)
                 }
                 .frame(maxWidth: .infinity)
-                .background(palette.selectedOptionBg)
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .stroke(palette.selectedOptionBorder, lineWidth: 1)
+                .brutalistFrame(
+                    background: palette.selectedOptionBg,
+                    border: palette.cardBorder,
+                    shadow: palette.shadowColor,
+                    borderWidth: 2,
+                    offsetX: 3,
+                    offsetY: 3,
+                    cornerRadius: 8
                 )
 
-                // Educational reinforcement
-                Text("Viewing clues and recalling familiar items strengthens memory pathways and everyday focus.")
+                Text("A fun clue and guessing game for all ages — replay any deck anytime to beat your best score!")
                     .font(CogniTypography.caption(size: 13))
                     .foregroundColor(palette.secondaryInk)
                     .multilineTextAlignment(.center)
@@ -139,7 +150,7 @@ public struct ResultsView: View {
                                     let badgeTuple: (text: String, bg: Color, border: Color, textColor: Color) = {
                                         switch result.outcome {
                                         case .matched:
-                                            return ("Recalled", palette.selectedOptionBg, palette.selectedOptionBorder, palette.selectedOptionText)
+                                            return ("Matched", palette.selectedOptionBg, palette.selectedOptionBorder, palette.selectedOptionText)
                                         case .revealed:
                                             return ("Answer Viewed", palette.revealCardSurface, palette.revealCardBorder, palette.primaryInk)
                                         case .skipped:

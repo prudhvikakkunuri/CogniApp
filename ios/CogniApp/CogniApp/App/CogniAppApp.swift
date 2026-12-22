@@ -9,7 +9,7 @@ struct CogniAppApp: App {
         WindowGroup {
             ZStack {
                 if isSplashActive {
-                    SplashView(isSplashActive: $isSplashActive)
+                    BrutalistSplashView(isSplashActive: $isSplashActive, palette: viewModel.palette)
                 } else if !viewModel.isSessionStarted {
                     HomeScreen(viewModel: viewModel)
                         .transition(.opacity)

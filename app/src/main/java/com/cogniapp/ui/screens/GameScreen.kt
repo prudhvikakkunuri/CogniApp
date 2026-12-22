@@ -85,6 +85,9 @@ import androidx.core.content.ContextCompat
 import com.cogniapp.model.PracticeCard
 import com.cogniapp.model.PracticeDeck
 import com.cogniapp.ui.theme.CogniTheme
+import com.cogniapp.ui.theme.brutalistBorderColor
+import com.cogniapp.ui.theme.brutalistFrame
+import com.cogniapp.ui.theme.brutalistShadowColor
 import com.cogniapp.viewmodel.CardOutcome
 import com.cogniapp.viewmodel.FeedbackState
 import com.cogniapp.viewmodel.PracticeUiState
@@ -168,6 +171,7 @@ fun GameScreen(
                     SpeechRecognizer.ERROR_NO_MATCH -> "Didn't catch that. Tap Speak again or type above."
                     SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "Listening timed out. Tap Speak again when you are ready."
                     SpeechRecognizer.ERROR_AUDIO -> "Audio recording issue. Please check microphone."
+                    SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Microphone permission is required for voice input. You can type your answer above."
                     SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> "Network issue. You can type your answer above."
                     else -> "Could not hear clearly. Tap Speak again or type above."
                 }
@@ -189,7 +193,10 @@ fun GameScreen(
         speechRecognizer?.setRecognitionListener(listener)
 
         onDispose {
-            speechRecognizer?.destroy()
+            try {
+                speechRecognizer?.cancel()
+                speechRecognizer?.destroy()
+            } catch (_: Exception) {}
         }
     }
 
@@ -406,7 +413,7 @@ private fun GameTopBar(
                     contentDescription = "Home button. Return to category selection."
                 },
             shape = RoundedCornerShape(10.dp),
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
             border = androidx.compose.foundation.BorderStroke(1.5.dp, CogniTheme.colors.cardBorder),
             colors = ButtonDefaults.outlinedButtonColors(
                 containerColor = CogniTheme.colors.surface,
@@ -417,12 +424,12 @@ private fun GameTopBar(
                 imageVector = Icons.Default.Home,
                 contentDescription = null,
                 modifier = Modifier.size(16.dp),
-                tint = CogniTheme.colors.primaryAction
+                tint = CogniTheme.colors.primaryInk
             )
             Spacer(modifier = Modifier.width(4.dp))
             Text(
                 text = "Home",
-                style = CogniTheme.typography.labelLarge.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold),
+                style = CogniTheme.typography.labelLarge.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold),
                 color = CogniTheme.colors.primaryInk,
                 maxLines = 1,
                 softWrap = false
@@ -434,12 +441,12 @@ private fun GameTopBar(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
                 .weight(1f)
-                .padding(horizontal = 8.dp)
+                .padding(horizontal = 6.dp)
         ) {
             Text(
                 text = uiState.deckTitle,
                 style = CogniTheme.typography.titleMedium.copy(
-                    fontSize = 17.sp,
+                    fontSize = 16.sp,
                     lineHeight = 20.sp,
                     fontWeight = FontWeight.Bold
                 ),
@@ -452,7 +459,7 @@ private fun GameTopBar(
             Text(
                 text = "Card ${if (uiState.totalCards > 0 && !uiState.isSessionComplete) uiState.currentIndex + 1 else uiState.totalCards} of ${uiState.totalCards}",
                 style = CogniTheme.typography.bodyLarge.copy(
-                    fontSize = 13.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Medium
                 ),
                 color = CogniTheme.colors.secondaryInk,
@@ -472,7 +479,7 @@ private fun GameTopBar(
                     contentDescription = "Decks button. Switch to another practice category."
                 },
             shape = RoundedCornerShape(10.dp),
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
             border = androidx.compose.foundation.BorderStroke(1.5.dp, CogniTheme.colors.cardBorder),
             colors = ButtonDefaults.outlinedButtonColors(
                 containerColor = CogniTheme.colors.surface,
@@ -481,7 +488,7 @@ private fun GameTopBar(
         ) {
             Text(
                 text = "Decks",
-                style = CogniTheme.typography.labelLarge.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold),
+                style = CogniTheme.typography.labelLarge.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold),
                 color = CogniTheme.colors.primaryInk,
                 maxLines = 1,
                 softWrap = false
@@ -511,82 +518,178 @@ private fun InGameControlStrip(
     onStopSpeaking: () -> Unit,
     onToggleHapticsAndSound: () -> Unit
 ) {
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 2.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        // Left: Timer controls
-        if (!timerEnabled) {
-            OutlinedButton(
-                onClick = onToggleTimer,
-                modifier = Modifier
-                    .defaultMinSize(minHeight = 32.dp)
-                    .semantics {
-                        role = Role.Button
-                        contentDescription = "Turn on optional 15-second timer"
-                    },
-                shape = RoundedCornerShape(8.dp),
-                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, CogniTheme.colors.cardBorder),
-                colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = CogniTheme.colors.surface,
-                    contentColor = CogniTheme.colors.secondaryInk
-                )
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Timer,
-                    contentDescription = null,
-                    modifier = Modifier.size(14.dp),
-                    tint = CogniTheme.colors.secondaryInk
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(
-                    text = "Timer",
-                    style = CogniTheme.typography.labelLarge.copy(fontSize = 12.sp),
-                    color = CogniTheme.colors.secondaryInk,
-                    maxLines = 1,
-                    softWrap = false
-                )
-            }
-        } else {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                // Countdown Badge
+        // Row 1: Primary toggles — always spacious so Read Aloud and Sound never truncate
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Left: Timer toggle (off) or Countdown badge (on)
+            if (!timerEnabled) {
+                OutlinedButton(
+                    onClick = onToggleTimer,
+                    modifier = Modifier
+                        .defaultMinSize(minHeight = 36.dp)
+                        .semantics {
+                            role = Role.Button
+                            contentDescription = "Turn on optional 15-second timer"
+                        },
+                    shape = RoundedCornerShape(8.dp),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, CogniTheme.colors.cardBorder),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = CogniTheme.colors.surface,
+                        contentColor = CogniTheme.colors.secondaryInk
+                    )
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Timer,
+                        contentDescription = null,
+                        modifier = Modifier.size(14.dp),
+                        tint = CogniTheme.colors.secondaryInk
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = "Timer",
+                        style = CogniTheme.typography.labelLarge.copy(fontSize = 12.sp, fontWeight = FontWeight.SemiBold),
+                        color = CogniTheme.colors.secondaryInk,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
+            } else {
                 Box(
                     modifier = Modifier
+                        .defaultMinSize(minHeight = 36.dp)
                         .background(CogniTheme.colors.selectedOptionBg, RoundedCornerShape(8.dp))
                         .border(1.dp, CogniTheme.colors.primaryAction, RoundedCornerShape(8.dp))
-                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                    contentAlignment = Alignment.Center
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             imageVector = Icons.Default.Timer,
                             contentDescription = null,
-                            modifier = Modifier.size(13.dp),
-                            tint = CogniTheme.colors.primaryAction
+                            modifier = Modifier.size(14.dp),
+                            tint = CogniTheme.colors.primaryInk
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = if (isTimerPaused) "$secondsRemaining s (P)" else "$secondsRemaining s",
+                            text = if (isTimerPaused) "$secondsRemaining s (Paused)" else "$secondsRemaining s",
                             style = CogniTheme.typography.labelLarge.copy(fontSize = 12.sp, fontWeight = FontWeight.SemiBold),
-                            color = CogniTheme.colors.primaryAction,
+                            color = CogniTheme.colors.primaryInk,
                             maxLines = 1,
                             softWrap = false
                         )
                     }
                 }
+            }
 
+            // Right: Read Aloud / Stop & full "Sound" label with generous spacing
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                OutlinedButton(
+                    onClick = { if (isSpeaking) onStopSpeaking() else onReadAloud() },
+                    modifier = Modifier
+                        .defaultMinSize(minHeight = 36.dp)
+                        .semantics {
+                            role = Role.Button
+                            contentDescription = if (isSpeaking) {
+                                "Stop reading aloud"
+                            } else {
+                                "Read clue aloud"
+                            }
+                        },
+                    shape = RoundedCornerShape(8.dp),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.dp,
+                        if (isSpeaking) CogniTheme.colors.primaryAction else CogniTheme.colors.cardBorder
+                    ),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = if (isSpeaking) CogniTheme.colors.selectedOptionBg else CogniTheme.colors.surface,
+                        contentColor = if (isSpeaking) CogniTheme.colors.primaryAction else CogniTheme.colors.secondaryInk
+                    )
+                ) {
+                    Icon(
+                        imageVector = if (isSpeaking) Icons.Default.Stop else Icons.Default.RecordVoiceOver,
+                        contentDescription = null,
+                        modifier = Modifier.size(14.dp),
+                        tint = if (isSpeaking) CogniTheme.colors.primaryInk else CogniTheme.colors.secondaryInk
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = if (isSpeaking) "Stop" else "Read Aloud",
+                        style = CogniTheme.typography.labelLarge.copy(fontSize = 12.sp, fontWeight = FontWeight.SemiBold),
+                        color = if (isSpeaking) CogniTheme.colors.primaryInk else CogniTheme.colors.secondaryInk,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
+
+                OutlinedButton(
+                    onClick = onToggleHapticsAndSound,
+                    modifier = Modifier
+                        .defaultMinSize(minHeight = 36.dp)
+                        .semantics {
+                            role = Role.Button
+                            contentDescription = "Feedback sounds and haptics. Currently ${if (isHapticsAndSoundEnabled) "on. Tap to turn off." else "off. Tap to turn on."}"
+                        },
+                    shape = RoundedCornerShape(8.dp),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.dp,
+                        if (isHapticsAndSoundEnabled) CogniTheme.colors.primaryAction else CogniTheme.colors.cardBorder
+                    ),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = if (isHapticsAndSoundEnabled) CogniTheme.colors.selectedOptionBg else CogniTheme.colors.surface,
+                        contentColor = if (isHapticsAndSoundEnabled) CogniTheme.colors.primaryAction else CogniTheme.colors.secondaryInk
+                    )
+                ) {
+                    Icon(
+                        imageVector = if (isHapticsAndSoundEnabled) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeMute,
+                        contentDescription = null,
+                        modifier = Modifier.size(14.dp),
+                        tint = if (isHapticsAndSoundEnabled) CogniTheme.colors.primaryInk else CogniTheme.colors.secondaryInk
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = "Sound",
+                        style = CogniTheme.typography.labelLarge.copy(fontSize = 12.sp, fontWeight = FontWeight.SemiBold),
+                        color = if (isHapticsAndSoundEnabled) CogniTheme.colors.primaryInk else CogniTheme.colors.secondaryInk,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
+            }
+        }
+
+        // Row 2: Active timer controls (only shown when timer is enabled)
+        if (timerEnabled) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 if (!isAnswerRevealed) {
                     OutlinedButton(
                         onClick = { if (isTimerPaused) onResumeTimer() else onPauseTimer() },
-                        modifier = Modifier.defaultMinSize(minHeight = 32.dp),
+                        modifier = Modifier
+                            .defaultMinSize(minHeight = 36.dp)
+                            .semantics {
+                                role = Role.Button
+                                contentDescription = if (isTimerPaused) "Resume timer" else "Pause timer"
+                            },
                         shape = RoundedCornerShape(8.dp),
-                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                         border = androidx.compose.foundation.BorderStroke(1.dp, CogniTheme.colors.cardBorder),
                         colors = ButtonDefaults.outlinedButtonColors(
                             containerColor = CogniTheme.colors.surface,
@@ -595,18 +698,31 @@ private fun InGameControlStrip(
                     ) {
                         Icon(
                             imageVector = if (isTimerPaused) Icons.Default.PlayArrow else Icons.Default.Pause,
-                            contentDescription = if (isTimerPaused) "Resume timer" else "Pause timer",
-                            modifier = Modifier.size(13.dp),
-                            tint = CogniTheme.colors.primaryAction
+                            contentDescription = null,
+                            modifier = Modifier.size(14.dp),
+                            tint = CogniTheme.colors.primaryInk
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = if (isTimerPaused) "Resume" else "Pause",
+                            style = CogniTheme.typography.labelLarge.copy(fontSize = 12.sp, fontWeight = FontWeight.SemiBold),
+                            color = CogniTheme.colors.primaryInk,
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                 }
 
                 OutlinedButton(
                     onClick = onToggleTimer,
-                    modifier = Modifier.defaultMinSize(minHeight = 32.dp),
+                    modifier = Modifier
+                        .defaultMinSize(minHeight = 36.dp)
+                        .semantics {
+                            role = Role.Button
+                            contentDescription = "Turn off timer"
+                        },
                     shape = RoundedCornerShape(8.dp),
-                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                     border = androidx.compose.foundation.BorderStroke(1.dp, CogniTheme.colors.cardBorder),
                     colors = ButtonDefaults.outlinedButtonColors(
                         containerColor = CogniTheme.colors.surface,
@@ -614,95 +730,13 @@ private fun InGameControlStrip(
                     )
                 ) {
                     Text(
-                        text = "Off",
-                        style = CogniTheme.typography.labelLarge.copy(fontSize = 11.sp),
+                        text = "Timer Off",
+                        style = CogniTheme.typography.labelLarge.copy(fontSize = 12.sp, fontWeight = FontWeight.SemiBold),
                         color = CogniTheme.colors.secondaryInk,
                         maxLines = 1,
                         softWrap = false
                     )
                 }
-            }
-        }
-
-        // Right: Compact Read Aloud / Stop & Sound Toggle Buttons
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // Read Aloud / Stop Button
-            OutlinedButton(
-                onClick = { if (isSpeaking) onStopSpeaking() else onReadAloud() },
-                modifier = Modifier
-                    .defaultMinSize(minHeight = 32.dp)
-                    .semantics {
-                        role = Role.Button
-                        contentDescription = if (isSpeaking) {
-                            "Stop reading aloud"
-                        } else {
-                            "Read clue aloud"
-                        }
-                    },
-                shape = RoundedCornerShape(8.dp),
-                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                border = androidx.compose.foundation.BorderStroke(
-                    1.dp,
-                    if (isSpeaking) CogniTheme.colors.primaryAction else CogniTheme.colors.cardBorder
-                ),
-                colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = if (isSpeaking) CogniTheme.colors.selectedOptionBg else CogniTheme.colors.surface,
-                    contentColor = if (isSpeaking) CogniTheme.colors.primaryAction else CogniTheme.colors.secondaryInk
-                )
-            ) {
-                Icon(
-                    imageVector = if (isSpeaking) Icons.Default.Stop else Icons.Default.RecordVoiceOver,
-                    contentDescription = null,
-                    modifier = Modifier.size(14.dp),
-                    tint = if (isSpeaking) CogniTheme.colors.primaryAction else CogniTheme.colors.secondaryInk
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(
-                    text = if (isSpeaking) "Stop" else "Read Aloud",
-                    style = CogniTheme.typography.labelLarge.copy(fontSize = 12.sp, fontWeight = FontWeight.SemiBold),
-                    color = if (isSpeaking) CogniTheme.colors.primaryAction else CogniTheme.colors.secondaryInk,
-                    maxLines = 1,
-                    softWrap = false
-                )
-            }
-
-            // Sound Toggle Button
-            OutlinedButton(
-                onClick = onToggleHapticsAndSound,
-                modifier = Modifier
-                    .defaultMinSize(minHeight = 32.dp)
-                    .semantics {
-                        role = Role.Button
-                        contentDescription = "Feedback sounds and haptics. Currently ${if (isHapticsAndSoundEnabled) "on. Tap to turn off." else "off. Tap to turn on."}"
-                    },
-                shape = RoundedCornerShape(8.dp),
-                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                border = androidx.compose.foundation.BorderStroke(
-                    1.dp,
-                    if (isHapticsAndSoundEnabled) CogniTheme.colors.primaryAction else CogniTheme.colors.cardBorder
-                ),
-                colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = if (isHapticsAndSoundEnabled) CogniTheme.colors.selectedOptionBg else CogniTheme.colors.surface,
-                    contentColor = if (isHapticsAndSoundEnabled) CogniTheme.colors.primaryAction else CogniTheme.colors.secondaryInk
-                )
-            ) {
-                Icon(
-                    imageVector = if (isHapticsAndSoundEnabled) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeMute,
-                    contentDescription = null,
-                    modifier = Modifier.size(14.dp),
-                    tint = if (isHapticsAndSoundEnabled) CogniTheme.colors.primaryAction else CogniTheme.colors.secondaryInk
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(
-                    text = "Sound",
-                    style = CogniTheme.typography.labelLarge.copy(fontSize = 12.sp, fontWeight = FontWeight.SemiBold),
-                    color = if (isHapticsAndSoundEnabled) CogniTheme.colors.primaryAction else CogniTheme.colors.secondaryInk,
-                    maxLines = 1,
-                    softWrap = false
-                )
             }
         }
     }
@@ -724,7 +758,14 @@ private fun BalancedWorkbookCard(
         modifier = Modifier
             .fillMaxWidth()
             .defaultMinSize(minHeight = 160.dp)
-            .border(1.5.dp, cardBorder, RoundedCornerShape(18.dp))
+            .brutalistFrame(
+                backgroundColor = cardBg,
+                borderColor = brutalistBorderColor(),
+                shadowColor = brutalistShadowColor(),
+                borderWidth = 2.5.dp,
+                offsetX = 4.dp,
+                offsetY = 4.dp
+            )
             .semantics {
                 contentDescription = if (isAnswerRevealed) {
                     "Answer: ${card.correctAnswer}. ${card.clue}"
@@ -732,7 +773,7 @@ private fun BalancedWorkbookCard(
                     "Clue: ${card.clue}"
                 }
             },
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(8.dp),
         colors = CardDefaults.cardColors(containerColor = cardBg),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
@@ -985,7 +1026,7 @@ private fun AnswerInputZone(
                         Icon(
                             imageVector = Icons.Default.Check,
                             contentDescription = null,
-                            tint = CogniTheme.colors.primaryAction,
+                            tint = CogniTheme.colors.primaryInk,
                             modifier = Modifier.size(20.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
@@ -995,7 +1036,7 @@ private fun AnswerInputZone(
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.SemiBold
                             ),
-                            color = CogniTheme.colors.primaryAction,
+                            color = CogniTheme.colors.primaryInk,
                             textAlign = TextAlign.Center
                         )
                     }
@@ -1068,6 +1109,14 @@ private fun PinnedActionButton(
         modifier = Modifier
             .fillMaxWidth()
             .defaultMinSize(minHeight = 60.dp)
+            .brutalistFrame(
+                backgroundColor = if (isAnswerRevealed) CogniTheme.colors.primaryAction else CogniTheme.colors.surface,
+                borderColor = brutalistBorderColor(),
+                shadowColor = brutalistShadowColor(),
+                borderWidth = 2.5.dp,
+                offsetX = 4.dp,
+                offsetY = 4.dp
+            )
             .semantics {
                 role = Role.Button
                 contentDescription = if (isAnswerRevealed) {
@@ -1076,12 +1125,11 @@ private fun PinnedActionButton(
                     "Show Answer button. Reveal the correct answer."
                 }
             },
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(8.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = if (isAnswerRevealed) CogniTheme.colors.primaryAction else CogniTheme.colors.surface,
-            contentColor = if (isAnswerRevealed) CogniTheme.colors.primaryActionText else CogniTheme.colors.primaryAction
+            contentColor = if (isAnswerRevealed) CogniTheme.colors.primaryActionText else CogniTheme.colors.primaryInk
         ),
-        border = if (!isAnswerRevealed) androidx.compose.foundation.BorderStroke(1.5.dp, CogniTheme.colors.primaryAction) else null,
         elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
     ) {
         Text(
@@ -1090,7 +1138,7 @@ private fun PinnedActionButton(
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold
             ),
-            color = if (isAnswerRevealed) CogniTheme.colors.primaryActionText else CogniTheme.colors.primaryAction
+            color = if (isAnswerRevealed) CogniTheme.colors.primaryActionText else CogniTheme.colors.primaryInk
         )
     }
 }
@@ -1157,7 +1205,7 @@ private fun SessionCompleteView(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                // Recalled Directly
+                // Matched Directly
                 Card(
                     modifier = Modifier
                         .weight(1f)
@@ -1181,7 +1229,7 @@ private fun SessionCompleteView(
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = "Recalled Directly",
+                            text = "Matched Directly",
                             style = CogniTheme.typography.labelMedium.copy(fontSize = 11.sp),
                             color = CogniTheme.colors.selectedOptionText,
                             textAlign = TextAlign.Center,
@@ -1262,7 +1310,15 @@ private fun SessionCompleteView(
                 }
             }
 
-            // Warm Encouraging Appreciation Note
+            // Fun All-Ages Appreciation & Score Comparison Note
+            val scoreComparisonText = when {
+                uiState.isNewBestScore ->
+                    "New best score! You matched ${uiState.matchedCount} of ${uiState.totalCards}. Your report is saved locally."
+                uiState.previousScoreForLastSession != null ->
+                    "Played again! Last score: ${uiState.previousScoreForLastSession}/${uiState.totalCards}. Great job finishing this deck!"
+                else ->
+                    "Nice work finishing this deck! Your score and report are saved on your device."
+            }
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -1273,7 +1329,7 @@ private fun SessionCompleteView(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "Thank you for practicing today! Your effort and focus in completing this deck are wonderful for keeping your memory active.",
+                    text = scoreComparisonText,
                     style = CogniTheme.typography.bodyMedium.copy(
                         fontSize = 14.sp,
                         lineHeight = 20.sp,
@@ -1284,9 +1340,9 @@ private fun SessionCompleteView(
                 )
             }
 
-            // Respectful, adult educational reinforcement
+            // Fun, all-ages tagline
             Text(
-                text = "Viewing clues and recalling familiar items strengthens memory pathways and everyday focus.",
+                text = "A fun clue and guessing game for all ages — replay any deck anytime to beat your best score!",
                 style = CogniTheme.typography.bodyMedium.copy(
                     fontSize = 13.sp,
                     lineHeight = 18.sp
@@ -1349,7 +1405,7 @@ private fun SessionCompleteView(
                                     // Outcome Badge
                                     val (badgeText, badgeBg, badgeTextColor, badgeBorder) = when (result.outcome) {
                                         CardOutcome.MATCHED -> Quadruple(
-                                            "Recalled",
+                                            "Matched",
                                             CogniTheme.colors.selectedOptionBg,
                                             CogniTheme.colors.selectedOptionText,
                                             CogniTheme.colors.selectedOptionBorder
@@ -1491,7 +1547,7 @@ private fun SessionCompleteView(
                         fontSize = 17.sp,
                         fontWeight = FontWeight.SemiBold
                     ),
-                    color = CogniTheme.colors.primaryAction,
+                    color = CogniTheme.colors.primaryInk,
                     maxLines = 1,
                     softWrap = false
                 )
@@ -1621,7 +1677,7 @@ private fun DeckPickerDialog(
                                         fontSize = 15.sp,
                                         fontWeight = FontWeight.SemiBold
                                     ),
-                                    color = if (isSelected) CogniTheme.colors.primaryAction else CogniTheme.colors.primaryInk
+                                    color = CogniTheme.colors.primaryInk
                                 )
                                 Text(
                                     text = "${deck.cardCount} cards",

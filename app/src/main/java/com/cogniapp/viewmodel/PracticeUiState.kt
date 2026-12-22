@@ -1,5 +1,7 @@
 package com.cogniapp.viewmodel
 
+import com.cogniapp.data.DeckProgress
+import com.cogniapp.data.SessionReport
 import com.cogniapp.model.PracticeCard
 import com.cogniapp.model.PracticeDeck
 
@@ -29,7 +31,7 @@ enum class FeedbackState {
  */
 enum class CardOutcome {
     /**
-     * Successfully recalled and matched by typing or speech.
+     * Successfully guessed and matched by typing or speech.
      */
     MATCHED,
 
@@ -98,7 +100,12 @@ data class PracticeUiState(
     val isSpeaking: Boolean = false,
     val isHapticsAndSoundEnabled: Boolean = true,
     val isSessionComplete: Boolean = false,
-    val sessionResults: List<SessionCardResult> = emptyList()
+    val sessionResults: List<SessionCardResult> = emptyList(),
+    val deckProgressMap: Map<String, DeckProgress> = emptyMap(),
+    val sessionHistory: List<SessionReport> = emptyList(),
+    val isNewBestScore: Boolean = false,
+    val previousScoreForLastSession: Int? = null,
+    val selectedReport: SessionReport? = null
 ) {
     companion object {
         /**
@@ -171,4 +178,16 @@ data class PracticeUiState(
      */
     val skippedCount: Int
         get() = sessionResults.count { it.outcome == CardOutcome.SKIPPED }
+
+    /**
+     * Total number of decks completed at least once.
+     */
+    val completedDecksCount: Int
+        get() = deckProgressMap.values.count { it.isCompleted }
+
+    /**
+     * Total number of completed games played across all decks.
+     */
+    val totalGamesPlayed: Int
+        get() = deckProgressMap.values.sumOf { it.playCount }
 }

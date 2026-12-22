@@ -1,11 +1,11 @@
 # Product Requirements Document (PRD): CogniApp
 
 ## 1. Overview & Purpose
-**CogniApp** is a calm, human-crafted Android cognitive practice workbook designed for older adults living with Alzheimer’s disease and their caregivers. It replaces passive, rushed countdown videos with an unhurried, accessible practice experience supporting typed and speech-to-text (STT) voice answer input, an adult soothing ambient music loop, a calm Light/Dark mode, and a respectful end-of-deck results summary across 10 familiar thematic and mixed decks.
+**CogniApp** is a fun, casual clue & guessing game built for **all ages (no age limit)** — from kids and students to families and adults. It features 10 familiar word & trivia decks, optional voice or typed answers, optional Read Aloud clues, local progress/score tracking, latest & best game reports, and light/dark themes.
 
 ## 2. Target Users
-- **Primary User (Person Living with Alzheimer’s):** Benefits from clear clues, large high-contrast touch targets, zero-pressure pacing, natural voice input, randomized card order, soothing background audio, calm dark or light mode, and warm, non-punitive feedback.
-- **Secondary User (Caregiver / Family Member):** Helps launch the app, choose a comfortable category, toggle optional 15-second timer support, switch between light and dark themes, adjust ambient audio and gentle haptics, and review the calm end-of-deck results summary.
+- **All-Ages Players (No Age Limit):** Anyone who enjoys relaxed, friendly clue-guessing games with clear text, large touch targets, optional 15-second pacing, natural voice input, randomized card order, and personal best score tracking.
+- **Families & Helpers:** Can easily pick a favorite category, switch light/dark themes, toggle timer/read-aloud/sounds, and view or clear local game reports.
 
 ## 3. Core Functional Requirements
 1. **Dedicated Launch / Home Screen:**
@@ -23,7 +23,7 @@
    - Accidental double-tap / tremor debounce protection (400ms guard).
 3. **Calm Game Results Summary (`SessionCompleteView`):**
    - When finishing all cards in a deck, displays a calm, respectful summary showing the completed deck title and total cards completed.
-   - Gentle count of matched vs. revealed/skipped cards using calm, non-punitive wording ("Recalled Directly", "Answer Viewed", "Skipped" if any)—no harsh red error states or patronizing cheerleader text.
+   - Count of matched vs. revealed/skipped cards using friendly wording ("Matched Directly", "Answer Viewed", "Skipped" if any).
    - Clean scrollable card-by-card recap of clues, answers, and what was typed or spoken.
    - Primary action buttons (**"Play Again"**, **"Choose Another Category"**, **"Return to Home"**)—all `>= 60dp` tall, non-wrapping, and fitting within the visible viewport across phones and tablets.
 4. **Light & Dark Mode Support:**
@@ -48,5 +48,6 @@
    - Calm, unhurried speech pacing (speech rate `0.88f` on Android, `0.45` on iOS, gentle pitch `0.98f`).
 
 ## 4. Non-Goals (v1)
-- No medical diagnosis, clinical assessment, or cognitive scoring claims.
+- No accounts, ads, analytics, or non-game claims.
 - No complex account walls, social feeds, or distracting ads during play.
+- No cloud sync or remote leaderboards (all progress and game reports remain strictly local).

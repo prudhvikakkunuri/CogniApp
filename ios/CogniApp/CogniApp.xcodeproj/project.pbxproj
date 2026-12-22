@@ -29,6 +29,10 @@
 		AAC0C6E2095C18E06EE9C300 /* ambient_calm_loop.wav in Resources */ = {isa = PBXBuildFile; fileRef = EDBC0E35C1289DE653B4B9B8 /* ambient_calm_loop.wav */; };
 		536C1F7229F32371F19E0950 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F5711A4F8FE991CF76A72175 /* Assets.xcassets */; };
 		2E266D8969ED18D539C87949 /* CogniAppTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D620986C37CDE157B67EC27 /* CogniAppTests.swift */; };
+		E1A2B3C4D5E60718293A4001 /* BrutalistModifiers.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1A2B3C4D5E60718293A4002 /* BrutalistModifiers.swift */; };
+		E1A2B3C4D5E60718293A4003 /* GameProgressStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1A2B3C4D5E60718293A4004 /* GameProgressStore.swift */; };
+		E1A2B3C4D5E60718293A4005 /* BrutalistSplashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1A2B3C4D5E60718293A4006 /* BrutalistSplashView.swift */; };
+		E1A2B3C4D5E60718293A4007 /* ReportsAndPrivacyViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1A2B3C4D5E60718293A4008 /* ReportsAndPrivacyViews.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -65,6 +69,10 @@
 		49C50622C93AD236274A54D0 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info.plist"; sourceTree = "<group>"; };
 		F5711A4F8FE991CF76A72175 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Assets.xcassets"; sourceTree = "<group>"; };
 		6D620986C37CDE157B67EC27 /* CogniAppTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CogniAppTests.swift"; sourceTree = "<group>"; };
+		E1A2B3C4D5E60718293A4002 /* BrutalistModifiers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BrutalistModifiers.swift"; sourceTree = "<group>"; };
+		E1A2B3C4D5E60718293A4004 /* GameProgressStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameProgressStore.swift"; sourceTree = "<group>"; };
+		E1A2B3C4D5E60718293A4006 /* BrutalistSplashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BrutalistSplashView.swift"; sourceTree = "<group>"; };
+		E1A2B3C4D5E60718293A4008 /* ReportsAndPrivacyViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ReportsAndPrivacyViews.swift"; sourceTree = "<group>"; };
 		5865A0AAD29CE09432332F5A /* CogniApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CogniApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		27A46D1D2B29225CF1250746 /* CogniAppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CogniAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -145,6 +153,7 @@
 			isa = PBXGroup;
 			children = (
 				D478A61FE87D0D0CD27D3110 /* PracticeDeckRepository.swift */,
+				E1A2B3C4D5E60718293A4004 /* GameProgressStore.swift */,
 			);
 			path = Data;
 			sourceTree = "<group>";
@@ -172,6 +181,7 @@
 			children = (
 				5C901318C13C4BA446818CC5 /* CogniColors.swift */,
 				9DFFC1B1C2AD0993FD6358C6 /* CogniTypography.swift */,
+				E1A2B3C4D5E60718293A4002 /* BrutalistModifiers.swift */,
 			);
 			path = Theme;
 			sourceTree = "<group>";
@@ -180,6 +190,8 @@
 			isa = PBXGroup;
 			children = (
 				DAAD617855F363BEB9F4D052 /* SplashView.swift */,
+				E1A2B3C4D5E60718293A4006 /* BrutalistSplashView.swift */,
+				E1A2B3C4D5E60718293A4008 /* ReportsAndPrivacyViews.swift */,
 				199407B74209C872967CC475 /* HomeScreen.swift */,
 				4CA273637E66FFD530E8ABFB /* DeckPickerDialog.swift */,
 				49A67D0A365FCFBF24DAB9AE /* ResultsView.swift */,
@@ -307,6 +319,10 @@
 			buildActionMask = 2147483647;
 			files = (
 				5F85B48E02E07DB2D1948D55 /* CogniAppApp.swift in Sources */,
+				E1A2B3C4D5E60718293A4001 /* BrutalistModifiers.swift in Sources */,
+				E1A2B3C4D5E60718293A4003 /* GameProgressStore.swift in Sources */,
+				E1A2B3C4D5E60718293A4005 /* BrutalistSplashView.swift in Sources */,
+				E1A2B3C4D5E60718293A4007 /* ReportsAndPrivacyViews.swift in Sources */,
 				34A8A5AF971750513E2A77E4 /* PracticeCard.swift in Sources */,
 				9E0FA714CC020ED5A5CF709B /* PracticeDeck.swift in Sources */,
 				3A41A1B926BBC7C6FEFFD96D /* FeedbackState.swift in Sources */,

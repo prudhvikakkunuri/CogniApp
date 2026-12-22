@@ -6,6 +6,12 @@ app/build/
 *.aab
 *.ap_
 local.properties
+keystore.properties
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
 .idea/
 *.iml
 .DS_Store

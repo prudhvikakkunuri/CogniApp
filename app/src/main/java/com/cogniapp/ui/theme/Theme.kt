@@ -1,6 +1,7 @@
 package com.cogniapp.ui.theme
 
 import android.app.Activity
+import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -14,43 +15,43 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
 private val LightQuizColorScheme = lightColorScheme(
-    primary = SkyBlue,
-    onPrimary = CardWhite,
-    primaryContainer = SkyTint,
-    onPrimaryContainer = SkyText,
-    secondary = DeepTeal,
-    onSecondary = CardWhite,
-    secondaryContainer = SoftMintReveal,
-    onSecondaryContainer = SlateInkDark,
-    tertiary = CoralOrange,
-    onTertiary = CardWhite,
-    background = WarmCanvas,
-    onBackground = SlateInkDark,
-    surface = CardWhite,
-    onSurface = SlateInkDark,
-    surfaceVariant = SoftMintReveal,
-    onSurfaceVariant = SlateInkSecondary,
-    outline = WarmBorder
+    primary = EditorialAccent,
+    onPrimary = EditorialSurface,
+    primaryContainer = EditorialAccentTint,
+    onPrimaryContainer = EditorialInk,
+    secondary = EditorialCompletedInk,
+    onSecondary = EditorialSurface,
+    secondaryContainer = EditorialCompletedBg,
+    onSecondaryContainer = EditorialInk,
+    tertiary = EditorialBestInk,
+    onTertiary = EditorialSurface,
+    background = EditorialCanvas,
+    onBackground = EditorialInk,
+    surface = EditorialSurface,
+    onSurface = EditorialInk,
+    surfaceVariant = EditorialSubtle,
+    onSurfaceVariant = EditorialInkSecondary,
+    outline = EditorialInk
 )
 
 private val DarkQuizColorScheme = darkColorScheme(
-    primary = DarkSkyAction,
-    onPrimary = CardWhite,
-    primaryContainer = DarkSkyTint,
-    onPrimaryContainer = DarkSkyText,
-    secondary = DeepTeal,
-    onSecondary = CardWhite,
-    secondaryContainer = DarkSageReveal,
-    onSecondaryContainer = DarkInkPrimary,
-    tertiary = CoralOrange,
-    onTertiary = CardWhite,
-    background = CharcoalSlateCanvas,
-    onBackground = DarkInkPrimary,
-    surface = SlateCardElevated,
-    onSurface = DarkInkPrimary,
-    surfaceVariant = DarkSageReveal,
-    onSurfaceVariant = DarkInkSecondary,
-    outline = SlateCardBorder
+    primary = EditorialDarkAccent,
+    onPrimary = EditorialDarkCanvas,
+    primaryContainer = EditorialDarkAccentTint,
+    onPrimaryContainer = EditorialDarkInk,
+    secondary = EditorialDarkCompletedInk,
+    onSecondary = EditorialDarkCanvas,
+    secondaryContainer = EditorialDarkCompletedBg,
+    onSecondaryContainer = EditorialDarkInk,
+    tertiary = EditorialDarkBestInk,
+    onTertiary = EditorialDarkCanvas,
+    background = EditorialDarkCanvas,
+    onBackground = EditorialDarkInk,
+    surface = EditorialDarkSurface,
+    onSurface = EditorialDarkInk,
+    surfaceVariant = EditorialDarkSubtle,
+    onSurfaceVariant = EditorialDarkInkSecondary,
+    outline = EditorialDarkInk
 )
 
 /**
@@ -81,9 +82,13 @@ fun CogniAppTheme(
         SideEffect {
             val window = (view.context as? Activity)?.window
             if (window != null) {
-                val barColor = if (darkTheme) CharcoalSlateCanvas.toArgb() else WarmCanvas.toArgb()
-                window.statusBarColor = barColor
-                window.navigationBarColor = barColor
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+                    val barColor = if (darkTheme) CharcoalSlateCanvas.toArgb() else WarmCanvas.toArgb()
+                    @Suppress("DEPRECATION")
+                    window.statusBarColor = barColor
+                    @Suppress("DEPRECATION")
+                    window.navigationBarColor = barColor
+                }
                 WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
                 WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars = !darkTheme
             }

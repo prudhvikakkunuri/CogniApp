@@ -31,7 +31,7 @@ public struct SplashView: View {
                     .font(CogniTypography.displayLarge(size: 32))
                     .foregroundColor(CogniColors.crispDarkInk)
 
-                Text("Calm practice for everyday memory and focus")
+                Text("Fun clue & guessing game for all ages")
                     .font(CogniTypography.body(size: 16))
                     .foregroundColor(CogniColors.slateInkSecondary)
                     .multilineTextAlignment(.center)

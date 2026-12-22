@@ -1,6 +1,6 @@
 import Foundation
 
-/// Offline repository providing 10 thematic and mixed cognitive practice decks.
+/// Offline repository providing 10 thematic and mixed clue & guessing game decks.
 /// Fully ported from Android PracticeDeckRepository with 100% card, clue, and answer parity.
 public final class PracticeDeckRepository {
 

@@ -2,13 +2,14 @@ import Foundation
 import Combine
 import SwiftUI
 
-/// Observable ViewModel managing the cognitive practice session for CogniApp on iOS & iPadOS.
+/// Observable ViewModel managing the clue & guessing game session for CogniApp on iOS & iPadOS.
 /// Parallels Android PracticeViewModel with 100% logic and state parity.
 public final class PracticeViewModel: ObservableObject {
 
     private let deckRepository = PracticeDeckRepository()
     private var timerCancellable: AnyCancellable?
     private var lastAdvanceTimestamp: TimeInterval = 0
+    private var currentSessionSaved: Bool = false
 
     public static let advanceDebounceThreshold: TimeInterval = 0.40 // 400ms guard
     public static let defaultSeconds: Int = 15
@@ -37,12 +38,21 @@ public final class PracticeViewModel: ObservableObject {
     @Published public var isSessionComplete: Bool = false
     @Published public var sessionResults: [SessionCardResult] = []
 
+    // Persisted local progress & game reports
+    @Published public var deckProgressMap: [String: DeckProgress] = [:]
+    @Published public var sessionHistory: [SessionReport] = []
+    @Published public var isNewBestScore: Bool = false
+    @Published public var previousScoreForLastSession: Int? = nil
+
     // MARK: - Initializer
     public init() {
         let initialDeck = deckRepository.getDefaultDeck()
         self.currentDeck = initialDeck
         self.availableDecks = deckRepository.getAllDecks()
         self.cards = initialDeck.cards.shuffled()
+        let saved = GameProgressStore.load()
+        self.deckProgressMap = saved.deckProgress
+        self.sessionHistory = saved.sessionHistory
     }
 
     // MARK: - Computed Properties
@@ -75,6 +85,27 @@ public final class PracticeViewModel: ObservableObject {
         sessionResults.filter { $0.outcome == .skipped }.count
     }
 
+    public var completedDecksCount: Int {
+        deckProgressMap.values.filter { $0.isCompleted }.count
+    }
+
+    public var totalGamesPlayed: Int {
+        deckProgressMap.values.reduce(0) { $0 + $1.playCount }
+    }
+
+    public func clearAllProgress() {
+        let cleared = GameProgressStore.clear()
+        self.deckProgressMap = cleared.deckProgress
+        self.sessionHistory = cleared.sessionHistory
+        self.isNewBestScore = false
+        self.previousScoreForLastSession = nil
+    }
+
+    public func playDeckFromReport(id: String) {
+        selectDeck(id: id)
+        startPractice()
+    }
+
     public var palette: CogniThemePalette {
         CogniThemePalette(isDark: isDarkMode)
     }
@@ -82,6 +113,9 @@ public final class PracticeViewModel: ObservableObject {
     // MARK: - Session Flow
     public func startPractice() {
         stopTimer()
+        currentSessionSaved = false
+        isNewBestScore = false
+        previousScoreForLastSession = nil
         CogniTtsController.shared.stop()
         let shuffled = currentDeck.cards.shuffled()
         self.cards = shuffled
@@ -108,6 +142,9 @@ public final class PracticeViewModel: ObservableObject {
 
     public func returnToHome() {
         stopTimer()
+        currentSessionSaved = false
+        isNewBestScore = false
+        previousScoreForLastSession = nil
         CogniTtsController.shared.stop()
         SpeechRecognizerManager.shared.stopListening()
         self.isSessionStarted = false
@@ -129,6 +166,9 @@ public final class PracticeViewModel: ObservableObject {
     public func selectDeck(id: String) {
         guard let deck = deckRepository.getDeck(id: id) else { return }
         stopTimer()
+        currentSessionSaved = false
+        isNewBestScore = false
+        previousScoreForLastSession = nil
         CogniTtsController.shared.stop()
         SpeechRecognizerManager.shared.stopListening()
         self.currentDeck = deck
@@ -149,6 +189,9 @@ public final class PracticeViewModel: ObservableObject {
 
     public func restartDeck() {
         stopTimer()
+        currentSessionSaved = false
+        isNewBestScore = false
+        previousScoreForLastSession = nil
         CogniTtsController.shared.stop()
         SpeechRecognizerManager.shared.stopListening()
         self.cards = currentDeck.cards.shuffled()
@@ -257,7 +300,47 @@ public final class PracticeViewModel: ObservableObject {
                 CogniTtsController.shared.speak(text: clue)
             }
         } else {
-            // Completed deck
+            // Completed deck — save report once per session (LATEST + BEST pruned per deck)
+            let score = sessionResults.filter { $0.outcome == .matched }.count
+            let revealed = sessionResults.filter { $0.outcome == .revealed }.count
+            let skipped = sessionResults.filter { $0.outcome == .skipped }.count
+            let prior = deckProgressMap[currentDeck.id]
+            let prevScore = (prior?.playCount ?? 0) > 0 ? prior?.lastScore : nil
+            let newBest = (prior == nil && score > 0) || (prior != nil && score > (prior?.bestScore ?? 0))
+
+            if !currentSessionSaved {
+                currentSessionSaved = true
+                let cardReports = sessionResults.prefix(GameProgressStore.maxCardsPerReport).map { item -> SessionCardReport in
+                    let status: String
+                    switch item.outcome {
+                    case .matched: status = "MATCHED"
+                    case .revealed: status = "REVEALED"
+                    case .skipped: status = "SKIPPED"
+                    }
+                    return SessionCardReport(
+                        prompt: item.card.clue,
+                        userAnswer: item.userAnswer,
+                        expectedAnswer: item.correctAnswer,
+                        status: status
+                    )
+                }
+                let report = SessionReport(
+                    deckId: currentDeck.id,
+                    deckTitle: currentDeck.title,
+                    score: score,
+                    totalCards: cards.count,
+                    revealedCount: revealed,
+                    skippedCount: skipped,
+                    completedAt: Date().timeIntervalSince1970,
+                    cardReports: Array(cardReports)
+                )
+                let saved = GameProgressStore.record(report)
+                self.deckProgressMap = saved.deckProgress
+                self.sessionHistory = saved.sessionHistory
+                self.isNewBestScore = newBest
+                self.previousScoreForLastSession = prevScore
+            }
+
             isSessionComplete = true
             userAnswerInput = ""
             isListening = false

@@ -1,7 +1,7 @@
 package com.cogniapp.model
 
 /**
- * Represents a thematic deck of cognitive practice cards.
+ * Represents a thematic deck of clue & guessing game cards.
  *
  * @property id Unique string identifier for the deck (e.g. "fruits", "vegetables").
  * @property title Full title of the deck (e.g. "Guess the Fruit").

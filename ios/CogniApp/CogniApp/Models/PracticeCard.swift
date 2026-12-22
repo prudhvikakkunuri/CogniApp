@@ -1,6 +1,6 @@
 import Foundation
 
-/// Immutable model representing a single cognitive practice card.
+/// Immutable model representing a single clue & guessing game card.
 public struct PracticeCard: Identifiable, Hashable, Codable {
     public let id: Int
     public let deckId: String
