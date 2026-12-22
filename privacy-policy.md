@@ -54,5 +54,7 @@ We may update this Privacy Policy if app features or platform requirements chang
 
 ## 9. Contact
 
-If you have questions about this Privacy Policy, please contact the developer through the support contact listed on the CogniApp Google Play Store listing or via the project repository:
-https://github.com/prudhvikakkunuri/CogniApp
+If you have questions about this Privacy Policy or CogniApp, please contact the developer:
+- **Email:** `prudhvi.kakkunuri@gmail.com`
+- **Google Play Store Listing:** Use the developer contact listed on the CogniApp Play Store page
+- **Source Repository:** https://github.com/prudhvikakkunuri/CogniApp

@@ -20,7 +20,7 @@
   > - **Read Aloud Clues:** Optional calm Text-to-Speech clue reading with an **Auto-Read Clues** toggle.
   > - **Play at Your Own Pace:** Optional 15-second timer (OFF by default) with pause and resume controls.
   > - **Saved Progress & Game Reports:** Tracks completed decks, previous & best scores, and keeps your **latest** and **best** report per deck with card-by-card review — stored strictly on your device.
-  > - **Neo-Brutalist Light & Dark Themes:** Warm cream paper & bold yellow in Light mode, high-contrast dark mode for low light.
+  > - **Editorial Neo-Brutalist Light & Dark Themes:** Clean off-white paper & crisp cobalt accents in Light mode, high-contrast charcoal mode for low light.
   > - **Privacy-Focused:** Zero accounts, zero ads, zero analytics, and zero `INTERNET` permission required by CogniApp itself.
   >
   > *Made for entertainment and casual word & clue practice only.*
@@ -46,6 +46,6 @@
 - [ ] **1024 × 500 px Feature Graphic** (PNG/JPEG, no alpha, max 15 MB)
 - [ ] **Phone Screenshots** (2–8 screenshots: Splash, Home Light/Dark, Game with Timer, Results, Reports, Report Review, Privacy Policy)
 - [ ] **Optional Tablet Screenshots** (7-inch / 10-inch)
-- [ ] **Public HTTPS Privacy Policy URL** hosting `privacy-policy.md`
+- [x] **Public HTTPS Privacy Policy URL:** `https://prudhvikakkunuri.github.io/CogniApp/privacy-policy` *(via GitHub Pages → `play-store-release` / `(root)`)*
 - [ ] **Closed Testing** (if personal developer account created after Nov 13, 2023): **12 opted-in testers × 14 continuous days**
 - [ ] **Secure Keystore Backup:** Back up **both** `~/.android/cogniapp-upload-key.jks` **and** `keystore.properties` into a password manager or encrypted offline backup. **Never commit them to Git.**

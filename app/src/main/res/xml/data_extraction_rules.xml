@@ -2,8 +2,9 @@
 <!--
    Android 12+ (API 31+) data extraction rules for cloud backup and
    device-to-device transfer. CogniApp does not collect or persist user
-   answers, audio, or session history; only optional local app preferences
-   (if used) are included.
+   accounts or audio recordings; only local app preferences, deck completion
+   state, and pruned LATEST/BEST session reports in cogniapp_preferences.xml
+   are included.
 -->
 <data-extraction-rules>
     <cloud-backup>

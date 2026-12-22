@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
    Android Auto Backup rules for Android 11 (API 30) and lower.
-   CogniApp does not store user answers, session history, or accounts.
-   Only basic app preferences (if written) are eligible for backup; no
-   sensitive or transient files are included.
+   CogniApp does not store user accounts, audio recordings, or cloud data.
+   Only local app preferences, deck completion state, and pruned LATEST/BEST
+   session reports stored in cogniapp_preferences.xml are eligible for backup.
 -->
 <full-backup-content>
     <include domain="sharedpref" path="cogniapp_preferences.xml" />
