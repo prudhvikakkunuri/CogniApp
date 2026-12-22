@@ -9,17 +9,17 @@ public struct SplashView: View {
 
     public var body: some View {
         ZStack {
-            CogniColors.warmCanvas
+            CogniColors.canvas
                 .ignoresSafeArea()
 
             VStack(spacing: 16) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 24, style: .continuous)
-                        .fill(CogniColors.cardWhite)
+                        .fill(CogniColors.surface)
                         .frame(width: 96, height: 96)
                         .overlay(
                             RoundedRectangle(cornerRadius: 24, style: .continuous)
-                                .stroke(CogniColors.warmBorder, lineWidth: 1.5)
+                                .stroke(CogniColors.ink, lineWidth: 1.5)
                         )
                         .shadow(color: Color.black.opacity(0.06), radius: 10, x: 0, y: 4)
 
@@ -29,11 +29,11 @@ public struct SplashView: View {
 
                 Text("CogniApp")
                     .font(CogniTypography.displayLarge(size: 32))
-                    .foregroundColor(CogniColors.crispDarkInk)
+                    .foregroundColor(CogniColors.ink)
 
                 Text("Fun clue & guessing game for all ages")
                     .font(CogniTypography.body(size: 16))
-                    .foregroundColor(CogniColors.slateInkSecondary)
+                    .foregroundColor(CogniColors.inkSecondary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 32)
             }
