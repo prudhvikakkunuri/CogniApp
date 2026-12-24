@@ -31,7 +31,7 @@ public struct DeckProgress: Codable, Equatable {
 
 /// Compact per-card attempt saved inside a `SessionReport`.
 public struct SessionCardReport: Codable, Equatable, Identifiable {
-    public var id: String { "\(expectedAnswer)-\(prompt.prefix(12))" }
+    public var id: String { "\(expectedAnswer)-\(status)-\(prompt)" }
     public let prompt: String
     public let userAnswer: String
     public let expectedAnswer: String

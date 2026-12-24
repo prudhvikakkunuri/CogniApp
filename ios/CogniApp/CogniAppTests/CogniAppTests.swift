@@ -258,4 +258,76 @@ final class CogniAppTests: XCTestCase {
         viewModel.toggleAutoReadClues()
         XCTAssertTrue(viewModel.autoReadCluesEnabled)
     }
+
+    // MARK: - 10. GameProgressStore Pruning & Deduplication Tests
+    func testProgressStoreRetainsLatestAndBestPerDeckAndDeduplicatesTies() {
+        var snapshot = GameProgressSnapshot()
+
+        let r1 = SessionReport(
+            id: "r1",
+            deckId: "fruits",
+            deckTitle: "Guess the Fruit",
+            score: 8,
+            totalCards: 12,
+            revealedCount: 2,
+            skippedCount: 2,
+            completedAt: 1000,
+            cardReports: [
+                SessionCardReport(prompt: "Yellow and curved", userAnswer: "banana", expectedAnswer: "Banana", status: "MATCHED")
+            ]
+        )
+        snapshot = GameProgressStore.applyCompletedSession(current: snapshot, report: r1)
+        XCTAssertEqual(snapshot.sessionHistory.count, 1)
+        XCTAssertEqual(GameProgressStore.reportTags(for: r1, in: snapshot.sessionHistory), ["LATEST", "BEST"])
+
+        // Lower subsequent score retains both LATEST (r2) and BEST (r1)
+        let r2 = SessionReport(
+            id: "r2",
+            deckId: "fruits",
+            deckTitle: "Guess the Fruit",
+            score: 5,
+            totalCards: 12,
+            revealedCount: 5,
+            skippedCount: 2,
+            completedAt: 2000,
+            cardReports: [
+                SessionCardReport(prompt: "Red and crunchy", userAnswer: "pear", expectedAnswer: "Apple", status: "REVEALED")
+            ]
+        )
+        snapshot = GameProgressStore.applyCompletedSession(current: snapshot, report: r2)
+        XCTAssertEqual(snapshot.sessionHistory.count, 2)
+        XCTAssertEqual(snapshot.sessionHistory.first?.id, "r2")
+        XCTAssertEqual(GameProgressStore.reportTags(for: r2, in: snapshot.sessionHistory), ["LATEST"])
+        XCTAssertEqual(GameProgressStore.reportTags(for: r1, in: snapshot.sessionHistory), ["BEST"])
+
+        // Tying best score merges into 1 deduplicated record with the newest timestamp
+        let r3 = SessionReport(
+            id: "r3",
+            deckId: "fruits",
+            deckTitle: "Guess the Fruit",
+            score: 8,
+            totalCards: 12,
+            revealedCount: 3,
+            skippedCount: 1,
+            completedAt: 3000,
+            cardReports: [
+                SessionCardReport(prompt: "Sweet orange fruit", userAnswer: "orange", expectedAnswer: "Orange", status: "MATCHED")
+            ]
+        )
+        snapshot = GameProgressStore.applyCompletedSession(current: snapshot, report: r3)
+        XCTAssertEqual(snapshot.sessionHistory.count, 1)
+        XCTAssertEqual(snapshot.sessionHistory.first?.id, "r3")
+        XCTAssertEqual(snapshot.sessionHistory.first?.cardReports.first?.expectedAnswer, "Orange")
+        XCTAssertEqual(snapshot.deckProgress["fruits"]?.playCount, 3)
+        XCTAssertEqual(snapshot.deckProgress["fruits"]?.bestScore, 8)
+    }
+
+    // MARK: - 11. Speech Error Mapping Resilience
+    func testSpeechFriendlyErrorMappingHandlesIpcaClientCode() {
+        let error = NSError(domain: "AVAudioSession", code: SpeechRecognizerManager.ipcaClientErrorCode, userInfo: nil)
+        XCTAssertEqual(
+            SpeechRecognizerManager.friendlyErrorMessage(for: error),
+            SpeechRecognizerManager.voiceUnavailableMessage
+        )
+    }
 }

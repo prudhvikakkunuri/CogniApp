@@ -20,12 +20,14 @@
 	<string>1.0.0</string>
 	<key>CFBundleVersion</key>
 	<string>1</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>CogniApp uses the microphone for speech-to-text answer input so you can speak your answers naturally.</string>
+	<string>CogniApp uses the microphone only when you tap Speak so you can say your answers aloud during the clue guessing game.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>CogniApp uses speech recognition to convert your spoken answers into text.</string>
+	<string>CogniApp uses speech recognition only when you tap Speak to turn your spoken answers into text on your device. No audio is saved or sent to external servers.</string>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UIRequiredDeviceCapabilities</key>

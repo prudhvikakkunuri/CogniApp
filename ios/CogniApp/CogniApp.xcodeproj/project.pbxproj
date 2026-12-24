@@ -28,6 +28,7 @@
 		CA261A41F27F6FCF09E5FDF1 /* GameScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CB4D5165F72C0048BD8CE12 /* GameScreen.swift */; };
 		AAC0C6E2095C18E06EE9C300 /* ambient_calm_loop.wav in Resources */ = {isa = PBXBuildFile; fileRef = EDBC0E35C1289DE653B4B9B8 /* ambient_calm_loop.wav */; };
 		536C1F7229F32371F19E0950 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F5711A4F8FE991CF76A72175 /* Assets.xcassets */; };
+		A7C3E9F10B2D4856A1E2C3D4 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B8D4F0A21C3E5967B2F3D4E5 /* PrivacyInfo.xcprivacy */; };
 		2E266D8969ED18D539C87949 /* CogniAppTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D620986C37CDE157B67EC27 /* CogniAppTests.swift */; };
 		E1A2B3C4D5E60718293A4001 /* BrutalistModifiers.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1A2B3C4D5E60718293A4002 /* BrutalistModifiers.swift */; };
 		E1A2B3C4D5E60718293A4003 /* GameProgressStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1A2B3C4D5E60718293A4004 /* GameProgressStore.swift */; };
@@ -67,6 +68,7 @@
 		4CB4D5165F72C0048BD8CE12 /* GameScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameScreen.swift"; sourceTree = "<group>"; };
 		EDBC0E35C1289DE653B4B9B8 /* ambient_calm_loop.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "ambient_calm_loop.wav"; sourceTree = "<group>"; };
 		49C50622C93AD236274A54D0 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info.plist"; sourceTree = "<group>"; };
+		B8D4F0A21C3E5967B2F3D4E5 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "PrivacyInfo.xcprivacy"; sourceTree = "<group>"; };
 		F5711A4F8FE991CF76A72175 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Assets.xcassets"; sourceTree = "<group>"; };
 		6D620986C37CDE157B67EC27 /* CogniAppTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CogniAppTests.swift"; sourceTree = "<group>"; };
 		E1A2B3C4D5E60718293A4002 /* BrutalistModifiers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BrutalistModifiers.swift"; sourceTree = "<group>"; };
@@ -205,6 +207,7 @@
 			children = (
 				EDBC0E35C1289DE653B4B9B8 /* ambient_calm_loop.wav */,
 				49C50622C93AD236274A54D0 /* Info.plist */,
+				B8D4F0A21C3E5967B2F3D4E5 /* PrivacyInfo.xcprivacy */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -301,6 +304,7 @@
 			files = (
 				AAC0C6E2095C18E06EE9C300 /* ambient_calm_loop.wav in Resources */,
 				536C1F7229F32371F19E0950 /* Assets.xcassets in Resources */,
+				A7C3E9F10B2D4856A1E2C3D4 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

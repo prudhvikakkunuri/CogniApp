@@ -37,7 +37,7 @@ public struct DeckPickerDialog: View {
                                             .font(CogniTypography.bodyBold(size: 16))
                                             .foregroundColor(palette.primaryInk)
                                         Text("\(deck.cardCount) cards")
-                                            .font(CogniTypography.caption(size: 13))
+                                            .font(CogniTypography.caption(size: 13).monospacedDigit())
                                             .foregroundColor(palette.secondaryInk)
                                     }
 
@@ -50,11 +50,14 @@ public struct DeckPickerDialog: View {
                                     }
                                 }
                                 .padding(12)
-                                .background(isSelected ? palette.selectedOptionBg : palette.surface)
-                                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                        .stroke(isSelected ? palette.selectedOptionBorder : palette.cardBorder, lineWidth: 1.5)
+                                .brutalistFrame(
+                                    background: isSelected ? palette.selectedOptionBg : palette.surface,
+                                    border: isSelected ? palette.selectedOptionBorder : palette.cardBorder,
+                                    shadow: palette.shadowColor,
+                                    borderWidth: isSelected ? 2 : 1.5,
+                                    offsetX: 3,
+                                    offsetY: 3,
+                                    cornerRadius: 8
                                 )
                             }
                             .buttonStyle(.plain)

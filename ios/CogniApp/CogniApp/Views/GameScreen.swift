@@ -32,7 +32,7 @@ public struct GameScreen: View {
             } else {
                 VStack(spacing: 0) {
                     // Top Bar
-                    HStack(alignment: .center, spacing: 10) {
+                    HStack(alignment: .center, spacing: 8) {
                         // Top-Left iOS Back Button (minimum 44x44pt tap target)
                         Button(action: {
                             CogniTtsController.shared.stop()
@@ -40,40 +40,46 @@ public struct GameScreen: View {
                         }) {
                             HStack(spacing: 4) {
                                 Image(systemName: "chevron.left")
-                                    .font(.system(size: 15, weight: .semibold))
+                                    .font(.system(size: 14, weight: .bold))
                                 Text("Home")
-                                    .font(CogniTypography.bodyBold(size: 14))
+                                    .font(CogniTypography.bodyBold(size: 13))
                                     .lineLimit(1)
+                                    .minimumScaleFactor(0.8)
                             }
                             .foregroundColor(palette.primaryInk)
-                            .padding(.horizontal, 12)
-                            .frame(minWidth: 44, minHeight: 44)
-                            .background(palette.surface)
-                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                    .stroke(palette.cardBorder, lineWidth: 1)
+                            .padding(.horizontal, 10)
+                            .frame(minWidth: 44, minHeight: 40)
+                            .brutalistFrame(
+                                background: palette.surface,
+                                border: palette.cardBorder,
+                                shadow: palette.shadowColor,
+                                borderWidth: 2,
+                                offsetX: 2,
+                                offsetY: 2,
+                                cornerRadius: 8
                             )
                         }
+                        .buttonStyle(.plain)
                         .fixedSize(horizontal: true, vertical: false)
                         .accessibilityLabel("Back to Home")
 
-                        Spacer(minLength: 6)
+                        Spacer(minLength: 4)
 
                         // Centered Progress & Title
                         VStack(spacing: 2) {
                             Text(viewModel.deckTitle)
-                                .font(CogniTypography.bodyBold(size: 16))
+                                .font(CogniTypography.bodyBold(size: 15))
                                 .foregroundColor(palette.primaryInk)
                                 .lineLimit(1)
-                                .minimumScaleFactor(0.85)
+                                .minimumScaleFactor(0.75)
                             Text(viewModel.cardProgressText)
-                                .font(CogniTypography.caption(size: 12))
+                                .font(CogniTypography.caption(size: 12).monospacedDigit())
                                 .foregroundColor(palette.secondaryInk)
                                 .lineLimit(1)
+                                .minimumScaleFactor(0.8)
                         }
 
-                        Spacer(minLength: 6)
+                        Spacer(minLength: 4)
 
                         // Decks Button
                         Button(action: {
@@ -81,21 +87,26 @@ public struct GameScreen: View {
                         }) {
                             HStack(spacing: 4) {
                                 Image(systemName: "square.stack.fill")
-                                    .font(.system(size: 14))
+                                    .font(.system(size: 13, weight: .bold))
                                 Text("Decks")
-                                    .font(CogniTypography.bodyBold(size: 14))
+                                    .font(CogniTypography.bodyBold(size: 13))
                                     .lineLimit(1)
+                                    .minimumScaleFactor(0.8)
                             }
                             .foregroundColor(palette.primaryInk)
-                            .padding(.horizontal, 12)
-                            .frame(minWidth: 44, minHeight: 44)
-                            .background(palette.surface)
-                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                    .stroke(palette.cardBorder, lineWidth: 1)
+                            .padding(.horizontal, 10)
+                            .frame(minWidth: 44, minHeight: 40)
+                            .brutalistFrame(
+                                background: palette.surface,
+                                border: palette.cardBorder,
+                                shadow: palette.shadowColor,
+                                borderWidth: 2,
+                                offsetX: 2,
+                                offsetY: 2,
+                                cornerRadius: 8
                             )
                         }
+                        .buttonStyle(.plain)
                         .fixedSize(horizontal: true, vertical: false)
                         .accessibilityLabel("Choose another category deck")
                     }
@@ -109,7 +120,7 @@ public struct GameScreen: View {
                         VStack(spacing: 14) {
                             // 2-Row Neo-Brutalist Control Strip (never clips "Sound" when timer is active)
                             VStack(spacing: 8) {
-                                HStack {
+                                HStack(spacing: 6) {
                                     if !viewModel.timerEnabled {
                                         Button(action: { viewModel.toggleTimer() }) {
                                             HStack(spacing: 4) {
@@ -118,9 +129,10 @@ public struct GameScreen: View {
                                                 Text("Timer")
                                                     .font(.system(size: 12, weight: .bold, design: .rounded))
                                                     .lineLimit(1)
+                                                    .minimumScaleFactor(0.8)
                                             }
                                             .foregroundColor(palette.secondaryInk)
-                                            .padding(.horizontal, 10)
+                                            .padding(.horizontal, 8)
                                             .frame(minHeight: 36)
                                             .brutalistFrame(
                                                 background: palette.surface,
@@ -133,19 +145,22 @@ public struct GameScreen: View {
                                             )
                                         }
                                         .buttonStyle(.plain)
+                                        .fixedSize(horizontal: true, vertical: false)
                                     } else {
+                                        let isUrgent = viewModel.secondsRemaining <= 5 && !viewModel.isTimerPaused
                                         HStack(spacing: 4) {
                                             Image(systemName: "timer")
                                                 .font(.system(size: 12, weight: .bold))
-                                            Text(viewModel.isTimerPaused ? "\(viewModel.secondsRemaining) s (Paused)" : "\(viewModel.secondsRemaining) s")
+                                            Text(viewModel.isTimerPaused ? "\(viewModel.secondsRemaining)s (Paused)" : "\(viewModel.secondsRemaining)s")
                                                 .font(.system(size: 12, weight: .heavy, design: .rounded).monospacedDigit())
                                                 .lineLimit(1)
+                                                .minimumScaleFactor(0.8)
                                         }
-                                        .foregroundColor(palette.primaryInk)
-                                        .padding(.horizontal, 10)
+                                        .foregroundColor(isUrgent ? palette.unmatchedText : palette.bestInk)
+                                        .padding(.horizontal, 8)
                                         .frame(minHeight: 36)
                                         .brutalistFrame(
-                                            background: palette.selectedOptionBg,
+                                            background: isUrgent ? palette.unmatchedBg : palette.bestBg,
                                             border: palette.cardBorder,
                                             shadow: palette.shadowColor,
                                             borderWidth: 1.5,
@@ -153,11 +168,12 @@ public struct GameScreen: View {
                                             offsetY: 2,
                                             cornerRadius: 6
                                         )
+                                        .fixedSize(horizontal: true, vertical: false)
                                     }
 
-                                    Spacer()
+                                    Spacer(minLength: 4)
 
-                                    HStack(spacing: 8) {
+                                    HStack(spacing: 6) {
                                         Button(action: {
                                             if ttsController.isSpeaking {
                                                 CogniTtsController.shared.stop()
@@ -171,9 +187,10 @@ public struct GameScreen: View {
                                                 Text(ttsController.isSpeaking ? "Stop" : "Read Aloud")
                                                     .font(.system(size: 12, weight: .bold, design: .rounded))
                                                     .lineLimit(1)
+                                                    .minimumScaleFactor(0.8)
                                             }
                                             .foregroundColor(palette.primaryInk)
-                                            .padding(.horizontal, 10)
+                                            .padding(.horizontal, 8)
                                             .frame(minHeight: 36)
                                             .brutalistFrame(
                                                 background: ttsController.isSpeaking ? palette.selectedOptionBg : palette.surface,
@@ -186,6 +203,7 @@ public struct GameScreen: View {
                                             )
                                         }
                                         .buttonStyle(.plain)
+                                        .fixedSize(horizontal: true, vertical: false)
                                         .accessibilityLabel(ttsController.isSpeaking ? "Stop reading aloud" : "Read clue aloud")
 
                                         Button(action: { viewModel.toggleHapticsAndSound() }) {
@@ -195,9 +213,10 @@ public struct GameScreen: View {
                                                 Text("Sound")
                                                     .font(.system(size: 12, weight: .bold, design: .rounded))
                                                     .lineLimit(1)
+                                                    .minimumScaleFactor(0.8)
                                             }
                                             .foregroundColor(palette.primaryInk)
-                                            .padding(.horizontal, 10)
+                                            .padding(.horizontal, 8)
                                             .frame(minHeight: 36)
                                             .brutalistFrame(
                                                 background: viewModel.isHapticsAndSoundEnabled ? palette.selectedOptionBg : palette.surface,
@@ -210,6 +229,7 @@ public struct GameScreen: View {
                                             )
                                         }
                                         .buttonStyle(.plain)
+                                        .fixedSize(horizontal: true, vertical: false)
                                     }
                                 }
 
@@ -272,58 +292,61 @@ public struct GameScreen: View {
 
                             // Balanced Clue or Answer Card
                             if let card = viewModel.currentCard {
-                                ZStack {
-                                    RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                        .fill(viewModel.isAnswerRevealed ? palette.revealCardSurface : palette.clueCardSurface)
-                                        .overlay(
-                                            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                                .stroke(palette.cardBorder, lineWidth: 2.5)
-                                        )
+                                VStack(spacing: 12) {
+                                    if !viewModel.isAnswerRevealed {
+                                        Text(card.clue)
+                                            .font(CogniTypography.headline(size: 22))
+                                            .foregroundColor(palette.primaryInk)
+                                            .multilineTextAlignment(.center)
+                                            .lineSpacing(6)
+                                            .padding(.horizontal, 20)
+                                            .padding(.vertical, 24)
+                                    } else {
+                                        Text(card.emoji)
+                                            .font(.system(size: 54))
 
-                                    VStack(spacing: 12) {
-                                        if !viewModel.isAnswerRevealed {
-                                            Text(card.clue)
-                                                .font(CogniTypography.headline(size: 22))
-                                                .foregroundColor(palette.primaryInk)
-                                                .multilineTextAlignment(.center)
-                                                .lineSpacing(6)
-                                                .padding(.horizontal, 20)
-                                                .padding(.vertical, 24)
-                                        } else {
-                                            Text(card.emoji)
-                                                .font(.system(size: 54))
+                                        Text(card.correctAnswer)
+                                            .font(CogniTypography.displayLarge(size: 26))
+                                            .foregroundColor(palette.primaryInk)
 
-                                            Text(card.correctAnswer)
-                                                .font(CogniTypography.displayLarge(size: 26))
-                                                .foregroundColor(palette.primaryInk)
-
-                                            Text("Familiar & memorable")
-                                                .font(CogniTypography.caption(size: 13))
-                                                .foregroundColor(palette.secondaryInk)
-                                        }
+                                        Text("Familiar & memorable")
+                                            .font(CogniTypography.caption(size: 13))
+                                            .foregroundColor(palette.secondaryInk)
                                     }
-                                    .padding(.vertical, 16)
                                 }
+                                .padding(.vertical, 16)
                                 .frame(maxWidth: .infinity)
                                 .frame(minHeight: 160)
+                                .brutalistFrame(
+                                    background: viewModel.isAnswerRevealed ? palette.revealCardSurface : palette.clueCardSurface,
+                                    border: palette.cardBorder,
+                                    shadow: palette.shadowColor,
+                                    borderWidth: 2,
+                                    offsetX: 3,
+                                    offsetY: 3,
+                                    cornerRadius: 8
+                                )
                             }
 
                             // Feedback State Banners
                             if viewModel.feedbackState == .matched {
                                 HStack(spacing: 8) {
                                     Image(systemName: "checkmark.circle.fill")
-                                        .foregroundColor(palette.selectedOptionText)
+                                        .foregroundColor(palette.accentTeal)
                                     Text("Wonderful! That's correct.")
                                         .font(CogniTypography.bodyBold(size: 15))
-                                        .foregroundColor(palette.selectedOptionText)
+                                        .foregroundColor(palette.accentTeal)
                                 }
                                 .frame(maxWidth: .infinity)
                                 .padding(12)
-                                .background(palette.selectedOptionBg)
-                                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                        .stroke(palette.selectedOptionBorder, lineWidth: 1)
+                                .brutalistFrame(
+                                    background: palette.revealCardSurface,
+                                    border: palette.accentTeal,
+                                    shadow: palette.shadowColor,
+                                    borderWidth: 2,
+                                    offsetX: 2,
+                                    offsetY: 2,
+                                    cornerRadius: 8
                                 )
                             } else if viewModel.feedbackState == .tryAgain {
                                 // Soft light-red feedback state (calm and non-punitive)
@@ -336,11 +359,14 @@ public struct GameScreen: View {
                                 }
                                 .frame(maxWidth: .infinity)
                                 .padding(12)
-                                .background(palette.unmatchedBg)
-                                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                        .stroke(palette.unmatchedBorder, lineWidth: 1)
+                                .brutalistFrame(
+                                    background: palette.unmatchedBg,
+                                    border: palette.unmatchedBorder,
+                                    shadow: palette.shadowColor,
+                                    borderWidth: 2,
+                                    offsetX: 2,
+                                    offsetY: 2,
+                                    cornerRadius: 8
                                 )
                             }
 
@@ -381,11 +407,14 @@ public struct GameScreen: View {
                                 }
                                 .padding(.horizontal, 14)
                                 .frame(height: 56)
-                                .background(palette.surface)
-                                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                        .stroke(palette.cardBorder, lineWidth: 1.5)
+                                .brutalistFrame(
+                                    background: palette.surface,
+                                    border: palette.cardBorder,
+                                    shadow: palette.shadowColor,
+                                    borderWidth: 2,
+                                    offsetX: 2,
+                                    offsetY: 2,
+                                    cornerRadius: 8
                                 )
 
                                 // Action Buttons Row: Speak Microphone + Submit
@@ -403,14 +432,18 @@ public struct GameScreen: View {
                                         }
                                         .foregroundColor(viewModel.isListening ? palette.primaryActionText : palette.primaryInk)
                                         .frame(maxWidth: .infinity)
-                                        .frame(height: 56)
-                                        .background(viewModel.isListening ? palette.primaryAction : palette.surface)
-                                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                                        .overlay(
-                                            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                                .stroke(viewModel.isListening ? palette.primaryAction : palette.cardBorder, lineWidth: 1.5)
+                                        .frame(height: 54)
+                                        .brutalistFrame(
+                                            background: viewModel.isListening ? palette.primaryAction : palette.surface,
+                                            border: palette.cardBorder,
+                                            shadow: palette.shadowColor,
+                                            borderWidth: 2,
+                                            offsetX: 3,
+                                            offsetY: 3,
+                                            cornerRadius: 8
                                         )
                                     }
+                                    .buttonStyle(.plain)
 
                                     // Submit Button
                                     Button(action: {
@@ -425,10 +458,18 @@ public struct GameScreen: View {
                                         }
                                         .foregroundColor(palette.primaryActionText)
                                         .frame(maxWidth: .infinity)
-                                        .frame(height: 56)
-                                        .background(palette.primaryAction)
-                                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                        .frame(height: 54)
+                                        .brutalistFrame(
+                                            background: palette.primaryAction,
+                                            border: palette.cardBorder,
+                                            shadow: palette.shadowColor,
+                                            borderWidth: 2,
+                                            offsetX: 3,
+                                            offsetY: 3,
+                                            cornerRadius: 8
+                                        )
                                     }
+                                    .buttonStyle(.plain)
                                 }
                             }
                             .padding(.top, 4)
@@ -465,12 +506,13 @@ public struct GameScreen: View {
                                 background: palette.primaryAction,
                                 border: palette.cardBorder,
                                 shadow: palette.shadowColor,
-                                borderWidth: 2.5,
-                                offsetX: 4,
-                                offsetY: 4,
+                                borderWidth: 2,
+                                offsetX: 3,
+                                offsetY: 3,
                                 cornerRadius: 8
                             )
                         }
+                        .buttonStyle(.plain)
                         .padding(.horizontal, 16)
                         .padding(.vertical, 10)
                         .frame(maxWidth: 680)

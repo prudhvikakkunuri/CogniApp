@@ -37,59 +37,71 @@ public struct ResultsView: View {
                     // Matched Directly
                     VStack(spacing: 2) {
                         Text("\(viewModel.matchedCount)")
-                            .font(CogniTypography.headline(size: 22))
-                            .foregroundColor(palette.selectedOptionText)
+                            .font(CogniTypography.headline(size: 22).monospacedDigit())
+                            .foregroundColor(palette.accentTeal)
                         Text("Matched Directly")
                             .font(CogniTypography.caption(size: 11))
-                            .foregroundColor(palette.selectedOptionText)
+                            .foregroundColor(palette.primaryInk)
                             .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 10)
-                    .background(palette.selectedOptionBg)
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .stroke(palette.selectedOptionBorder, lineWidth: 1.5)
+                    .brutalistFrame(
+                        background: palette.revealCardSurface,
+                        border: palette.cardBorder,
+                        shadow: palette.shadowColor,
+                        borderWidth: 2,
+                        offsetX: 3,
+                        offsetY: 3,
+                        cornerRadius: 8
                     )
 
                     // Answer Viewed
                     VStack(spacing: 2) {
                         Text("\(viewModel.revealedCount)")
-                            .font(CogniTypography.headline(size: 22))
+                            .font(CogniTypography.headline(size: 22).monospacedDigit())
                             .foregroundColor(palette.primaryInk)
                         Text("Answer Viewed")
                             .font(CogniTypography.caption(size: 11))
                             .foregroundColor(palette.secondaryInk)
                             .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 10)
-                    .background(palette.revealCardSurface)
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .stroke(palette.revealCardBorder, lineWidth: 1.5)
+                    .brutalistFrame(
+                        background: palette.selectedOptionBg,
+                        border: palette.cardBorder,
+                        shadow: palette.shadowColor,
+                        borderWidth: 2,
+                        offsetX: 3,
+                        offsetY: 3,
+                        cornerRadius: 8
                     )
 
                     // Skipped (if any)
                     if viewModel.skippedCount > 0 {
                         VStack(spacing: 2) {
                             Text("\(viewModel.skippedCount)")
-                                .font(CogniTypography.headline(size: 22))
+                                .font(CogniTypography.headline(size: 22).monospacedDigit())
                                 .foregroundColor(palette.primaryInk)
                             Text("Skipped")
                                 .font(CogniTypography.caption(size: 11))
                                 .foregroundColor(palette.secondaryInk)
                                 .lineLimit(1)
+                                .minimumScaleFactor(0.8)
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 10)
-                        .background(palette.badgeBg)
-                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                .stroke(palette.cardBorder, lineWidth: 1.5)
+                        .brutalistFrame(
+                            background: palette.badgeBg,
+                            border: palette.cardBorder,
+                            shadow: palette.shadowColor,
+                            borderWidth: 2,
+                            offsetX: 3,
+                            offsetY: 3,
+                            cornerRadius: 8
                         )
                     }
                 }
@@ -142,7 +154,7 @@ public struct ResultsView: View {
                                     Text(result.card.emoji)
                                         .font(.system(size: 20))
                                     Text("Card \(index + 1): \(result.correctAnswer)")
-                                        .font(CogniTypography.bodyBold(size: 15))
+                                        .font(CogniTypography.bodyBold(size: 15).monospacedDigit())
                                         .foregroundColor(palette.primaryInk)
                                     Spacer()
 
@@ -150,25 +162,20 @@ public struct ResultsView: View {
                                     let badgeTuple: (text: String, bg: Color, border: Color, textColor: Color) = {
                                         switch result.outcome {
                                         case .matched:
-                                            return ("Matched", palette.selectedOptionBg, palette.selectedOptionBorder, palette.selectedOptionText)
+                                            return ("Matched", palette.revealCardSurface, palette.cardBorder, palette.accentTeal)
                                         case .revealed:
-                                            return ("Answer Viewed", palette.revealCardSurface, palette.revealCardBorder, palette.primaryInk)
+                                            return ("Answer Viewed", palette.selectedOptionBg, palette.cardBorder, palette.primaryInk)
                                         case .skipped:
                                             return ("Skipped", palette.badgeBg, palette.cardBorder, palette.secondaryInk)
                                         }
                                     }()
 
-                                    Text(badgeTuple.text)
-                                        .font(CogniTypography.caption(size: 11))
-                                        .foregroundColor(badgeTuple.textColor)
-                                        .padding(.horizontal, 8)
-                                        .padding(.vertical, 3)
-                                        .background(badgeTuple.bg)
-                                        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-                                        .overlay(
-                                            RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                                .stroke(badgeTuple.border, lineWidth: 1)
-                                        )
+                                    BrutalistBadge(
+                                        text: badgeTuple.text,
+                                        background: badgeTuple.bg,
+                                        foreground: badgeTuple.textColor,
+                                        border: badgeTuple.border
+                                    )
                                 }
 
                                 Text(result.card.clue)
@@ -180,7 +187,7 @@ public struct ResultsView: View {
                                     if result.outcome == .matched {
                                         Text("Your answer: \"\(result.userAnswer)\"")
                                             .font(CogniTypography.caption(size: 12))
-                                            .foregroundColor(palette.selectedOptionText)
+                                            .foregroundColor(palette.accentTeal)
                                     } else {
                                         // Soft light-red styling for unmatched / incorrect answer
                                         HStack {
@@ -194,17 +201,20 @@ public struct ResultsView: View {
                                         .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
                                         .overlay(
                                             RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                                .stroke(palette.unmatchedBorder, lineWidth: 1)
+                                                .stroke(palette.unmatchedBorder, lineWidth: 1.5)
                                         )
                                     }
                                 }
                             }
                             .padding(12)
-                            .background(palette.surface)
-                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                    .stroke(palette.cardBorder, lineWidth: 1)
+                            .brutalistFrame(
+                                background: palette.surface,
+                                border: palette.cardBorder,
+                                shadow: palette.shadowColor,
+                                borderWidth: 2,
+                                offsetX: 3,
+                                offsetY: 3,
+                                cornerRadius: 8
                             )
                         }
                     }
@@ -223,10 +233,18 @@ public struct ResultsView: View {
                         }
                         .foregroundColor(palette.primaryActionText)
                         .frame(maxWidth: .infinity)
-                        .frame(height: 56)
-                        .background(palette.primaryAction)
-                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .frame(height: 54)
+                        .brutalistFrame(
+                            background: palette.primaryAction,
+                            border: palette.cardBorder,
+                            shadow: palette.shadowColor,
+                            borderWidth: 2,
+                            offsetX: 3,
+                            offsetY: 3,
+                            cornerRadius: 8
+                        )
                     }
+                    .buttonStyle(.plain)
 
                     // Choose Another Category
                     Button(action: {
@@ -239,14 +257,18 @@ public struct ResultsView: View {
                         }
                         .foregroundColor(palette.primaryInk)
                         .frame(maxWidth: .infinity)
-                        .frame(height: 56)
-                        .background(palette.surface)
-                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                .stroke(palette.cardBorder, lineWidth: 1.5)
+                        .frame(height: 54)
+                        .brutalistFrame(
+                            background: palette.surface,
+                            border: palette.cardBorder,
+                            shadow: palette.shadowColor,
+                            borderWidth: 2,
+                            offsetX: 3,
+                            offsetY: 3,
+                            cornerRadius: 8
                         )
                     }
+                    .buttonStyle(.plain)
 
                     // Return to Home
                     Button(action: {
@@ -259,14 +281,18 @@ public struct ResultsView: View {
                         }
                         .foregroundColor(palette.secondaryInk)
                         .frame(maxWidth: .infinity)
-                        .frame(height: 56)
-                        .background(palette.surface)
-                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                .stroke(palette.cardBorder, lineWidth: 1.5)
+                        .frame(height: 54)
+                        .brutalistFrame(
+                            background: palette.surface,
+                            border: palette.cardBorder,
+                            shadow: palette.shadowColor,
+                            borderWidth: 2,
+                            offsetX: 3,
+                            offsetY: 3,
+                            cornerRadius: 8
                         )
                     }
+                    .buttonStyle(.plain)
                 }
                 .padding(.top, 8)
                 .padding(.bottom, 24)

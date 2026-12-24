@@ -30,6 +30,7 @@ public final class CogniTtsController: NSObject, AVSpeechSynthesizerDelegate, Ob
     }
 
     /// Configures AVAudioSession for playback so TTS plays reliably on both simulators and physical devices.
+    /// Gracefully ignores audio hardware / IPC errors (e.g., `-66748`) so speech falls back cleanly.
     private func configureSpeakerAudioSession() {
         let audioSession = AVAudioSession.sharedInstance()
         do {
@@ -37,10 +38,11 @@ public final class CogniTtsController: NSObject, AVSpeechSynthesizerDelegate, Ob
             try audioSession.setActive(true)
         } catch {
             do {
-                try audioSession.setCategory(.playback, mode: .default, options: [])
+                try audioSession.setCategory(.playback, mode: .default, options: [.mixWithOthers])
                 try audioSession.setActive(true)
             } catch {
-                print("Failed to configure AVAudioSession for TTS: \(error.localizedDescription)")
+                // Keep SiriTTSService/AVSpeechSynthesizer fallback intact even if audio session fails.
+                print("AVAudioSession setup skipped for TTS: \(error.localizedDescription)")
             }
         }
     }

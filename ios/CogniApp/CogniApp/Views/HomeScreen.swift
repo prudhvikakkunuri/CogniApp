@@ -311,7 +311,7 @@ struct DeckCardView: View {
 
                 HStack {
                     Text("\(deck.cardCount) cards")
-                        .font(CogniTypography.caption(size: 11))
+                        .font(CogniTypography.caption(size: 11).monospacedDigit())
                         .foregroundColor(palette.secondaryInk)
                     Spacer()
                     if isCompleted {

@@ -2,11 +2,12 @@ import SwiftUI
 import UIKit
 
 /// Fast (~850 ms) Neo-Brutalist launch splash overlay matching Android `BrutalistSplashOverlay.kt`.
-/// Respects `UIAccessibility.isReduceMotionEnabled` and supports tap-to-skip.
+/// Plays once per launch, respects `accessibilityReduceMotion`, and supports tap-to-skip.
 public struct BrutalistSplashView: View {
     @Binding public var isSplashActive: Bool
     public let palette: CogniThemePalette
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var logoScale: CGFloat = 0.84
     @State private var textOpacity: Double = 0
     @State private var didFinish: Bool = false
@@ -19,8 +20,12 @@ public struct BrutalistSplashView: View {
     private func finishSplash() {
         guard !didFinish else { return }
         didFinish = true
-        withAnimation(.easeOut(duration: 0.16)) {
+        if reduceMotion || UIAccessibility.isReduceMotionEnabled {
             isSplashActive = false
+        } else {
+            withAnimation(.easeOut(duration: 0.16)) {
+                isSplashActive = false
+            }
         }
     }
 
@@ -39,12 +44,12 @@ public struct BrutalistSplashView: View {
                     background: palette.primaryAction,
                     border: palette.cardBorder,
                     shadow: palette.shadowColor,
-                    borderWidth: 2.5,
-                    offsetX: 5,
-                    offsetY: 5,
+                    borderWidth: 2,
+                    offsetX: 3,
+                    offsetY: 3,
                     cornerRadius: 8
                 )
-                .scaleEffect(logoScale)
+                .scaleEffect((reduceMotion || UIAccessibility.isReduceMotionEnabled) ? 1.0 : logoScale)
 
                 VStack(spacing: 8) {
                     Text("CogniApp")
@@ -58,7 +63,7 @@ public struct BrutalistSplashView: View {
                         border: palette.cardBorder
                     )
                 }
-                .opacity(textOpacity)
+                .opacity((reduceMotion || UIAccessibility.isReduceMotionEnabled) ? 1.0 : textOpacity)
             }
             .padding(24)
         }
@@ -66,8 +71,14 @@ public struct BrutalistSplashView: View {
         .onTapGesture {
             finishSplash()
         }
-        .onAppear {
-            if UIAccessibility.isReduceMotionEnabled {
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityHint("Double tap to skip splash screen")
+        .task {
+            if reduceMotion || UIAccessibility.isReduceMotionEnabled {
+                logoScale = 1.0
+                textOpacity = 1.0
+                try? await Task.sleep(nanoseconds: 500_000_000)
                 finishSplash()
                 return
             }
@@ -77,9 +88,8 @@ public struct BrutalistSplashView: View {
             withAnimation(.easeOut(duration: 0.18).delay(0.18)) {
                 textOpacity = 1.0
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.85) {
-                finishSplash()
-            }
+            try? await Task.sleep(nanoseconds: 850_000_000)
+            finishSplash()
         }
     }
 }
